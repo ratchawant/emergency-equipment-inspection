@@ -81,7 +81,7 @@ video,canvas,.preview{width:100%;border-radius:12px;background:#21191a;max-heigh
 <section class="panel"><h2>📊 จำนวนอุปกรณ์แยกตามประเภท</h2><div class="type-grid" id="typeGrid"></div></section>
 <div class="section-head"><h2>📋 รายการอุปกรณ์</h2><span class="hint" id="monthLabel"></span></div><div class="cards" id="equipmentList"><div class="empty">กำลังโหลดข้อมูล...</div></div><div class="pagination" id="pagination" style="display:none"><button class="secondary" id="prevPage" onclick="changePage(-1)">ก่อนหน้า</button><span id="pageInfo"></span><button class="secondary" id="nextPage" onclick="changePage(1)">ถัดไป</button></div>
 </main>
-<div class="modal" id="inspectModal"><div class="dialog"><button class="close" onclick="closeInspect()">✕</button><h2>📸 บันทึกผลการตรวจสอบ</h2><div id="inspectName" class="hint"></div><div class="field"><label>ชื่อผู้ตรวจสอบ *</label><select id="inspector" onchange="toggleSupplierField()"><option value="">-- เลือกชื่อผู้ตรวจสอบ --</option><option>ณัฐชา (พี่บั้ม)</option><option>กาญจนา (ชม)</option><option>สมควร (แจ็ค)</option><option>กาญจนา (พู่)</option><option>รชวรร (ปอย)</option><option>กิตติพัฒน์ (เมฆ)</option><option value="ผู้รับเหมา (Supplier)">ผู้รับเหมา (Supplier)</option></select></div><div class="field" id="supplierField" style="display:none"><label>ระบุชื่อผู้รับเหมา (Supplier) *</label><input id="supplierName" placeholder="กรอกชื่อบริษัทหรือชื่อผู้รับเหมา"></div><div class="field"><label>ผลการตรวจสอบ *</label><select id="result"><option value="">-- เลือกผลตรวจ --</option><option>ปกติ</option><option>พบปัญหา</option></select></div><div class="field"><label>หมายเหตุ</label><textarea id="note" placeholder="รายละเอียดเพิ่มเติม (ถ้ามี)"></textarea></div><div class="field"><label>ภาพถ่ายยืนยัน *</label><video id="video" autoplay playsinline></video><canvas id="canvas" style="display:none"></canvas><img id="preview" class="preview" alt="ภาพที่ถ่าย"><div class="dialog-actions"><button class="secondary" onclick="startCamera()">เปิดกล้อง</button><button id="takePhoto" onclick="takePhoto()" disabled>ถ่ายภาพ</button></div><p class="hint">ต้องถ่ายภาพด้วยกล้องในหน้านี้ ภาพต้องเป็น JPEG, PNG หรือ WEBP</p></div><div class="dialog-actions"><button class="secondary" onclick="closeInspect()">ยกเลิก</button><button id="saveInspection" onclick="submitInspection()" disabled>บันทึกผลตรวจสอบ</button></div></div></div>
+<div class="modal" id="inspectModal"><div class="dialog"><button class="close" onclick="closeInspect()">✕</button><h2>📸 บันทึกผลการตรวจสอบ</h2><div id="inspectName" class="hint"></div><div class="field"><label>ชื่อผู้ตรวจสอบ *</label><select id="inspector" onchange="toggleSupplierField()"><option value="">-- เลือกชื่อผู้ตรวจสอบ --</option><option>ณัฐชา (พี่บั้ม)</option><option>กาญจนา (ชม)</option><option>สมควร (แจ็ค)</option><option>กาญจนา (พู่)</option><option>รชวรร (ปอย)</option><option>กิตติพัฒน์ (เมฆ)</option><option value="ผู้รับเหมา (Supplier)">ผู้รับเหมา (Supplier)</option></select></div><div class="field" id="supplierField" style="display:none"><label>ระบุชื่อผู้รับเหมา (Supplier) *</label><input id="supplierName" placeholder="กรอกชื่อบริษัทหรือชื่อผู้รับเหมา"></div><div class="field"><label>ผลการตรวจสอบ *</label><select id="result"><option value="">-- เลือกผลตรวจ --</option><option>ปกติ</option><option>พบปัญหา</option></select></div><div class="field"><label>หมายเหตุ</label><textarea id="note" placeholder="รายละเอียดเพิ่มเติม (ถ้ามี)"></textarea></div><div class="field"><label>ภาพถ่ายยืนยัน *</label><video id="video" autoplay muted playsinline webkit-playsinline></video><canvas id="canvas" style="display:none"></canvas><img id="preview" class="preview" alt="ภาพที่ถ่าย"><div class="dialog-actions"><button class="secondary" onclick="startCamera()">เปิดกล้อง</button><button id="takePhoto" onclick="takePhoto()" disabled>ถ่ายภาพ</button></div><p class="hint">ต้องถ่ายภาพด้วยกล้องในหน้านี้ ภาพต้องเป็น JPEG, PNG หรือ WEBP</p></div><div class="dialog-actions"><button class="secondary" onclick="closeInspect()">ยกเลิก</button><button id="saveInspection" onclick="submitInspection()" disabled>บันทึกผลตรวจสอบ</button></div></div></div>
 <div id="message"></div>
 <script>
 // GitHub Pages frontend -> Google Apps Script backend
@@ -129,9 +129,68 @@ function card(e){
  return `<article class="equipment"><div class="equipment-main"><h3>${esc(e.ID)} · ${esc(e['ชื่ออุปกรณ์'])}</h3><div class="meta">${esc(e['ประเภทอุปกรณ์'])} · ${esc(e['พื้นที่'])} · 📍 ${esc(e['ตำแหน่งติดตั้ง']||'-')}</div>${status}${result}<div class="meta">${latest?'ตรวจล่าสุด: '+esc(latest.date):'ยังไม่มีประวัติการตรวจ'}</div></div><div class="actions">${btn}</div></article>`;
 }
 function openInspect(id){selectedEquipment=appData.equipment.find(e=>String(e.ID)===String(id));if(!selectedEquipment)return;if(selectedEquipment.inspectedThisMonth)return msg('อุปกรณ์นี้ตรวจแล้วในเดือนปัจจุบัน');document.getElementById('inspectName').textContent=selectedEquipment['ชื่ออุปกรณ์']+' · '+selectedEquipment['พื้นที่'];document.getElementById('inspector').value='';document.getElementById('supplierName').value='';document.getElementById('supplierField').style.display='none';document.getElementById('result').value='';document.getElementById('note').value='';capturedImage=null;document.getElementById('preview').style.display='none';document.getElementById('video').style.display='block';document.getElementById('takePhoto').disabled=true;document.getElementById('saveInspection').disabled=true;document.getElementById('inspectModal').classList.add('show')}
-async function startCamera(){try{stopCamera();if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('เบราว์เซอร์ไม่รองรับกล้องหรือไม่ได้เปิดผ่าน HTTPS');cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});const v=document.getElementById('video');v.srcObject=cameraStream;v.style.display='block';await v.play();document.getElementById('preview').style.display='none';document.getElementById('takePhoto').disabled=false}catch(e){msg('เปิดกล้องไม่ได้: '+e.message)}}
-function takePhoto(){const v=document.getElementById('video');if(!v.videoWidth)return msg('กล้องยังไม่พร้อม');const c=document.getElementById('canvas');const scale=Math.min(1,1600/v.videoWidth);c.width=Math.round(v.videoWidth*scale);c.height=Math.round(v.videoHeight*scale);c.getContext('2d').drawImage(v,0,0,c.width,c.height);capturedImage=c.toDataURL('image/jpeg',0.72);const p=document.getElementById('preview');p.src=capturedImage;p.style.display='block';v.style.display='none';document.getElementById('saveInspection').disabled=false;stopCamera();msg('ถ่ายภาพแล้ว กรุณาตรวจสอบภาพก่อนบันทึก')}
-function stopCamera(){if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null}}
+async function startCamera(){
+  const v=document.getElementById('video');
+  const takeBtn=document.getElementById('takePhoto');
+  takeBtn.disabled=true;
+  stopCamera();
+  if(!window.isSecureContext && location.hostname!=='localhost'){
+    msg('ไม่สามารถใช้กล้องได้: กรุณาเปิดเว็บไซต์ผ่าน HTTPS');return;
+  }
+  if(!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia!=='function'){
+    msg('เบราว์เซอร์นี้ไม่รองรับการเปิดกล้อง กรุณาเปิดด้วย Chrome หรือ Safari เวอร์ชันล่าสุด');return;
+  }
+  try{
+    // ลองเปิดกล้องหลังเป็นอันดับแรก และมีวิธีสำรองสำหรับมือถือบางรุ่น
+    try{
+      cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
+    }catch(firstError){
+      cameraStream=await navigator.mediaDevices.getUserMedia({video:true,audio:false});
+    }
+    v.muted=true;v.autoplay=true;v.playsInline=true;
+    v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');
+    v.srcObject=cameraStream;v.style.display='block';
+    document.getElementById('preview').style.display='none';
+    await new Promise((resolve,reject)=>{
+      let settled=false;
+      const finish=(err)=>{if(settled)return;settled=true;clearTimeout(timer);err?reject(err):resolve()};
+      const timer=setTimeout(()=>finish(new Error('กล้องไม่ส่งภาพ กรุณาปิดแอปกล้องอื่นแล้วลองใหม่')),8000);
+      v.onloadedmetadata=()=>{v.play().then(()=>{if(v.videoWidth>0)finish();else v.onplaying=()=>finish()}).catch(finish)};
+      if(v.readyState>=1){v.play().then(()=>{if(v.videoWidth>0)finish();else v.onplaying=()=>finish()}).catch(finish)}
+    });
+    takeBtn.disabled=false;
+  }catch(e){
+    stopCamera();
+    const n=e&&e.name||'';
+    let help='เปิดกล้องไม่สำเร็จ';
+    if(n==='NotAllowedError'||n==='PermissionDeniedError')help='ไม่ได้รับอนุญาตใช้กล้อง กรุณากดอนุญาต Camera ในการตั้งค่าเว็บไซต์ของเบราว์เซอร์';
+    else if(n==='NotFoundError'||n==='DevicesNotFoundError')help='ไม่พบกล้องในอุปกรณ์นี้';
+    else if(n==='NotReadableError'||n==='TrackStartError')help='กล้องกำลังถูกใช้งานโดยแอปอื่น กรุณาปิดแอปกล้องหรือแอปประชุมแล้วลองใหม่';
+    else if(n==='OverconstrainedError')help='ไม่พบกล้องที่รองรับ กรุณาลองเปิดกล้องอีกครั้ง';
+    else if(e&&e.message)help=e.message;
+    msg(help+' (รหัส: '+(n||'ไม่ทราบ')+')');
+  }
+}
+function takePhoto(){
+  const v=document.getElementById('video');
+  if(!cameraStream||!v.videoWidth||!v.videoHeight)return msg('กล้องยังไม่พร้อม กรุณารอภาพจากกล้องแล้วลองถ่ายอีกครั้ง');
+  const c=document.getElementById('canvas');
+  const scale=Math.min(1,1600/v.videoWidth);
+  c.width=Math.round(v.videoWidth*scale);c.height=Math.round(v.videoHeight*scale);
+  const ctx=c.getContext('2d');
+  if(!ctx)return msg('ไม่สามารถประมวลผลภาพได้ กรุณารีเฟรชหน้าเว็บแล้วลองใหม่');
+  ctx.drawImage(v,0,0,c.width,c.height);
+  capturedImage=c.toDataURL('image/jpeg',0.78);
+  const p=document.getElementById('preview');p.src=capturedImage;p.style.display='block';
+  v.style.display='none';document.getElementById('saveInspection').disabled=false;
+  stopCamera();msg('ถ่ายภาพเรียบร้อย กรุณาตรวจสอบภาพก่อนบันทึก');
+}
+function stopCamera(){
+  if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null;}
+  const v=document.getElementById('video');
+  if(v){v.pause();v.srcObject=null;}
+  const takeBtn=document.getElementById('takePhoto');if(takeBtn)takeBtn.disabled=true;
+}
 function toggleSupplierField(){const isSupplier=document.getElementById('inspector').value==='ผู้รับเหมา (Supplier)';document.getElementById('supplierField').style.display=isSupplier?'block':'none';if(!isSupplier)document.getElementById('supplierName').value=''}
 function closeInspect(){stopCamera();closeModal('inspectModal')}
 function closeModal(id){document.getElementById(id).classList.remove('show')}
