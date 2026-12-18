@@ -17,7 +17,7 @@ button.secondary{background:#fff0f1;color:#a6505d;border:1px solid #f3dadd}butto
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:13px}.stat,.panel,.equipment{background:#fff;border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow)}
 .stat{padding:12px 15px}.stat .emoji{font-size:20px}.stat .num{font-size:25px;font-weight:800;margin:3px 0;color:#a94f5d}.stat small{color:var(--muted);font-size:12px}
 .panel{padding:13px 15px;margin-bottom:15px}.panel h2{font-size:15px;margin:0 0 10px;color:#80565d}.type-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
-.type-item{padding:8px 10px;border-radius:10px;background:var(--red-pale);border:1px solid #f7e8e9;display:flex;justify-content:space-between;gap:8px;font-size:12px}.type-item b{color:var(--red-dark)}
+.type-item{padding:8px 10px;border-radius:10px;background:var(--red-pale);border:1px solid #f7e8e9;display:flex;justify-content:space-between;gap:8px;font-size:12px;cursor:pointer;text-align:left;color:var(--text);width:100%;transition:.15s}.type-item:hover{border-color:#df9ba3;background:#fff0f1}.type-item.active{background:#f9dfe3;border:2px solid var(--red-dark);padding:7px 9px;box-shadow:0 0 0 2px #fce8ea}.type-item b{color:var(--red-dark)}
 .section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:17px 0 9px}.section-head h2{font-size:17px;margin:0;color:#80565d}.hint{font-size:12px;color:var(--muted);line-height:1.5}
 .cards{display:grid;grid-template-columns:1fr;gap:7px}.equipment{padding:10px 13px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 14px;border-radius:12px}
 .equipment-main{min-width:0}.equipment h3{margin:0 0 3px;font-size:14px;color:#65474c}.meta{font-size:11px;color:var(--muted);line-height:1.5}
@@ -53,7 +53,7 @@ button.secondary{background:#fff0f1;color:#a6505d;border:1px solid #f3dadd}butto
 <div class="stat"><div class="emoji">⚠️</div><div class="num" id="fail">0</div><small>พบปัญหาจากผลตรวจล่าสุด</small></div>
 </div>
 <section class="panel"><h2>📊 จำนวนอุปกรณ์แยกตามประเภท</h2><div class="type-grid" id="typeGrid"></div></section>
-<div class="section-head"><h2>📋 รายการอุปกรณ์</h2><span class="hint" id="monthLabel"></span></div>
+<div class="section-head"><div><h2>📋 รายการอุปกรณ์</h2><span class="hint" id="listFilterLabel"></span></div><span class="hint" id="monthLabel"></span></div>
 <div class="cards" id="equipmentList"><div class="empty">กำลังโหลดข้อมูล...</div></div>
 <div class="pagination" id="pagination" style="display:none"><button class="secondary" id="prevPage" onclick="changePage(-1)">ก่อนหน้า</button><span id="pageInfo"></span><button class="secondary" id="nextPage" onclick="changePage(1)">ถัดไป</button></div>
 </main>
@@ -69,7 +69,7 @@ button.secondary{background:#fff0f1;color:#a6505d;border:1px solid #f3dadd}butto
 </div></div><div id="message"></div>
 <script>
 const API_URL='https://script.google.com/a/macros/kpthai.com/s/AKfycbxzUVRInJQURmcplODS7r6mSQ4YsHscFMbYGSG_J7lsi5DwvC02vqFYixy7jRSt9_A/exec';
-let appData=null,selectedEquipment=null,cameraStream=null,capturedImage=null,currentPage=1;const PAGE_SIZE=20;
+let appData=null,selectedEquipment=null,cameraStream=null,capturedImage=null,currentPage=1,selectedTypeFilter='';const PAGE_SIZE=20;
 function msg(t){const el=document.getElementById('message');el.textContent=t;el.style.display='block';clearTimeout(window.msgTimer);window.msgTimer=setTimeout(()=>el.style.display='none',5000)}
 function apiGet(area,action='getInitialData'){return new Promise((resolve,reject)=>{const cb='apiCallback_'+Date.now()+'_'+Math.floor(Math.random()*10000);const s=document.createElement('script');const timer=setTimeout(()=>{cleanup();reject(new Error('หมดเวลาการเชื่อมต่อ Apps Script'))},20000);function cleanup(){clearTimeout(timer);delete window[cb];s.remove()}window[cb]=d=>{cleanup();if(d&&d.ok===false)reject(new Error(d.error));else resolve(d)};s.onerror=()=>{cleanup();reject(new Error('เชื่อมต่อ Apps Script ไม่สำเร็จ กรุณาตรวจสอบสิทธิ์ Web App'))};s.src=API_URL+'?api=1&action='+encodeURIComponent(action)+'&callback='+cb+'&area='+encodeURIComponent(area||'ทุกพื้นที่')+'&_='+Date.now();document.body.appendChild(s)})}
 async function apiPost(action,data){try{await fetch(API_URL,{method:'POST',mode:'no-cors',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,data})});return true}catch(e){throw new Error('ส่งข้อมูลไป Apps Script ไม่สำเร็จ: '+e.message)}}
@@ -94,13 +94,16 @@ function render(){
  const allTypesWithSheet=[...new Set([...allTypes,...Object.keys(countsByType)])];
  document.getElementById('typeGrid').innerHTML=allTypesWithSheet.map((t,i)=>{
   const icon=typeEmoji[t]||fallbackIcons[i]||'📦';
-  return `<div class="type-item"><span>${icon} ${esc(t)}</span><b>${countsByType[t]||0}</b></div>`;
+  const active=selectedTypeFilter===t?' active':'';
+  return `<button type="button" class="type-item${active}" aria-pressed="${selectedTypeFilter===t}" onclick="filterByType('${encodeURIComponent(t)}')"><span>${icon} ${esc(t)}</span><b>${countsByType[t]||0}</b></button>`;
  }).join('');
+ document.getElementById('listFilterLabel').textContent=selectedTypeFilter?'กำลังแสดง: '+selectedTypeFilter+' · แตะประเภทเดิมอีกครั้งเพื่อยกเลิก':'แตะประเภทอุปกรณ์ด้านบนเพื่อดูรายการ';
  const q=document.getElementById('search').value.trim().toLowerCase();
  const sf=document.getElementById('statusFilter')?.value||'all';
  let list=equipmentRows.filter(e=>{
   const text=[e.ID,e['ชื่ออุปกรณ์'],e['ประเภทอุปกรณ์'],e['พื้นที่'],e['ตำแหน่งติดตั้ง']].join(' ').toLowerCase();
   if(!text.includes(q))return false;
+  if(selectedTypeFilter&&String(e['ประเภทอุปกรณ์']||'').trim()!==selectedTypeFilter)return false;
   if(sf==='pending'&&e.inspectedThisMonth)return false;
   if(sf==='checked'&&!e.inspectedThisMonth)return false;
   if(sf==='fail'&&(!e.latestInspection||e.latestInspection.result!=='พบปัญหา'))return false;
@@ -114,6 +117,14 @@ function render(){
  document.getElementById('prevPage').disabled=currentPage<=1;document.getElementById('nextPage').disabled=currentPage>=pages;
 }
 function changePage(delta){currentPage=Math.max(1,currentPage+delta);render();document.getElementById('equipmentList').scrollIntoView({behavior:'smooth',block:'start'})}
+function filterByType(encodedType){
+ const type=decodeURIComponent(encodedType);
+ selectedTypeFilter=selectedTypeFilter===type?'':type;
+ currentPage=1;
+ render();
+ document.getElementById('equipmentList').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
 function card(e){
  const status=e.inspectedThisMonth?'<span class="status ok">✓ ตรวจแล้วเดือนนี้</span>':'<span class="status pending">◷ รอตรวจเดือนนี้</span>';
  const latest=e.latestInspection;
