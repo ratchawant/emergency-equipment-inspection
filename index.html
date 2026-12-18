@@ -86,7 +86,6 @@ video,canvas,.preview{width:100%;border-radius:12px;background:#21191a;max-heigh
 <div id="message"></div>
 <script>
 // GitHub Pages frontend -> Google Apps Script backend
-
 const API_URL = 'https://script.google.com/a/macros/kpthai.com/s/AKfycbzUXCZAH8A_P51RvYctVRIyegHr4cIux__ltIX2b88Y0duWmCv9kK_rxzip12oZV60/exec';
 let appData=null,selectedEquipment=null,cameraStream=null,capturedImage=null,currentPage=1,adminToken=localStorage.getItem('eei_admin_token')||'',editingEquipmentId='';const PAGE_SIZE=20;
 function msg(t){const el=document.getElementById('message');el.textContent=t;el.style.display='block';clearTimeout(window.msgTimer);window.msgTimer=setTimeout(()=>el.style.display='none',5000)}
