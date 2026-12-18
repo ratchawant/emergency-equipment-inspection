@@ -76,7 +76,7 @@ video,canvas,.preview{width:100%;border-radius:12px;background:#21191a;max-heigh
 <body>
 <header><h1>🛡️ ระบบตรวจสอบอุปกรณ์ป้องกันเหตุฉุกเฉิน</h1><p>Emergency Equipment Inspection System · สำหรับพนักงานตรวจสอบและบันทึกผล</p></header>
 <main>
-<div class="toolbar"><select id="areaFilter" onchange="loadData()"><option>ทุกพื้นที่</option><option>โรงงานคิวพี</option><option>โรงงานมายองเนส</option><option>ระบบโซล่าเซลล์</option><option>คลังเช่า</option></select><input id="search" placeholder="🔎 ค้นหารหัส / ชื่อ / ประเภท / ตำแหน่ง" oninput="currentPage=1;render()"><select id="statusFilter" onchange="currentPage=1;render()"><option value="all">ทุกสถานะ</option><option value="pending">รอตรวจเดือนนี้</option><option value="checked">ตรวจแล้วเดือนนี้</option><option value="fail">ผลล่าสุดพบปัญหา</option></select><button class="secondary" onclick="loadData()">↻ รีเฟรช</button></div>
+<div class="toolbar"><select id="areaFilter" onchange="loadData()"><option>ทุกพื้นที่</option><option>โรงงานคิวพี</option><option>โรงงานมายองเนส</option><option>ระบบโซล่าเซลล์</option><option>คลังเช่า</option></select><input id="search" placeholder="🔎 ค้นหารหัส / ชื่อ / ประเภท / ตำแหน่ง" oninput="currentPage=1;render()"><select id="statusFilter" onchange="currentPage=1;render()"><option value="all">ทุกสถานะ</option><option value="pending">รอตรวจเดือนนี้</option><option value="checked">ตรวจแล้วเดือนนี้</option><option value="fail">ผลล่าสุดพบปัญหา</option></select><button class="secondary" onclick="loadData()">↻ รีเฟรช</button><button onclick="exportExcel()">📊 Export Excel</button><button class="secondary" onclick="exportPDF()">📄 Export PDF</button></div>
 <div class="stats"><div class="stat"><div class="emoji">🧰</div><div class="num" id="total">0</div><small>อุปกรณ์ทั้งหมด</small></div><div class="stat"><div class="emoji">✅</div><div class="num" id="checked">0</div><small>ตรวจแล้วเดือนนี้</small></div><div class="stat"><div class="emoji">⏳</div><div class="num" id="pending">0</div><small>รอตรวจเดือนนี้</small></div><div class="stat"><div class="emoji">⚠️</div><div class="num" id="fail">0</div><small>พบปัญหาจากผลตรวจล่าสุด</small></div></div>
 <section class="panel"><h2>📊 จำนวนอุปกรณ์แยกตามประเภท</h2><div class="type-grid" id="typeGrid"></div></section>
 <div class="section-head"><h2>📋 รายการอุปกรณ์</h2><span class="hint" id="monthLabel"></span></div><div class="cards" id="equipmentList"><div class="empty">กำลังโหลดข้อมูล...</div></div><div class="pagination" id="pagination" style="display:none"><button class="secondary" id="prevPage" onclick="changePage(-1)">ก่อนหน้า</button><span id="pageInfo"></span><button class="secondary" id="nextPage" onclick="changePage(1)">ถัดไป</button></div>
@@ -85,10 +85,10 @@ video,canvas,.preview{width:100%;border-radius:12px;background:#21191a;max-heigh
 <div id="message"></div>
 <script>
 // GitHub Pages frontend -> Google Apps Script backend
-const API_URL='https://script.google.com/a/macros/kpthai.com/s/AKfycbzD_ha9VxQKPoqEHHzTePdjgr9aC4r6ESz6WcLoNS1cpJqVINydpCwNFEOcLQOoTjk/exec';
+const API_URL='https://script.google.com/a/macros/kpthai.com/s/AKfycbxzUVRInJQURmcplODS7r6mSQ4YsHscFMbYGSG_J7lsi5DwvC02vqFYixy7jRSt9_A/exec';
 let appData=null,selectedEquipment=null,cameraStream=null,capturedImage=null,currentPage=1;const PAGE_SIZE=20;
 function msg(t){const el=document.getElementById('message');el.textContent=t;el.style.display='block';clearTimeout(window.msgTimer);window.msgTimer=setTimeout(()=>el.style.display='none',5000)}
-function apiGet(area){return new Promise((resolve,reject)=>{const cb='apiCallback_'+Date.now()+'_'+Math.floor(Math.random()*10000);const s=document.createElement('script');const timer=setTimeout(()=>{cleanup();reject(new Error('หมดเวลาการเชื่อมต่อ Apps Script'))},20000);function cleanup(){clearTimeout(timer);delete window[cb];s.remove()}window[cb]=d=>{cleanup();if(d&&d.ok===false)reject(new Error(d.error));else resolve(d)};s.onerror=()=>{cleanup();reject(new Error('เชื่อมต่อ Apps Script ไม่สำเร็จ กรุณาตรวจสอบสิทธิ์ Web App'))};s.src=API_URL+'?api=1&callback='+cb+'&area='+encodeURIComponent(area||'ทุกพื้นที่')+'&_='+Date.now();document.body.appendChild(s)})}
+function apiGet(area,action='getInitialData'){return new Promise((resolve,reject)=>{const cb='apiCallback_'+Date.now()+'_'+Math.floor(Math.random()*10000);const s=document.createElement('script');const timer=setTimeout(()=>{cleanup();reject(new Error('หมดเวลาการเชื่อมต่อ Apps Script'))},20000);function cleanup(){clearTimeout(timer);delete window[cb];s.remove()}window[cb]=d=>{cleanup();if(d&&d.ok===false)reject(new Error(d.error));else resolve(d)};s.onerror=()=>{cleanup();reject(new Error('เชื่อมต่อ Apps Script ไม่สำเร็จ กรุณาตรวจสอบสิทธิ์ Web App'))};s.src=API_URL+'?api=1&action='+encodeURIComponent(action)+'&callback='+cb+'&area='+encodeURIComponent(area||'ทุกพื้นที่')+'&_='+Date.now();document.body.appendChild(s)})}
 async function apiPost(action,data){try{await fetch(API_URL,{method:'POST',mode:'no-cors',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,data})});return true}catch(e){throw new Error('ส่งข้อมูลไป Apps Script ไม่สำเร็จ: '+e.message)}}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function confirmInspection(id){for(let i=0;i<10;i++){await sleep(1500);const d=await apiGet(document.getElementById('areaFilter').value);const e=d.equipment.find(x=>String(x.ID)===String(id));if(e&&e.inspectedThisMonth)return d}throw new Error('ยังไม่พบผลตรวจในชีตหลังส่งข้อมูล กรุณาตรวจสอบ Apps Script')}
@@ -136,6 +136,41 @@ function toggleSupplierField(){const isSupplier=document.getElementById('inspect
 function closeInspect(){stopCamera();closeModal('inspectModal')}
 function closeModal(id){document.getElementById(id).classList.remove('show')}
 async function submitInspection(){if(!selectedEquipment||!capturedImage)return msg('กรุณาถ่ายภาพก่อนบันทึก');const inspectorChoice=document.getElementById('inspector').value;const supplierName=document.getElementById('supplierName').value.trim();const inspector=inspectorChoice==='ผู้รับเหมา (Supplier)'?(supplierName?'ผู้รับเหมา (Supplier): '+supplierName:''):inspectorChoice;const data={equipmentId:selectedEquipment.ID,result:document.getElementById('result').value,inspector,note:document.getElementById('note').value,image:capturedImage};if(!data.result||!inspectorChoice)return msg('กรุณาเลือกชื่อผู้ตรวจสอบและเลือกผลตรวจ');if(inspectorChoice==='ผู้รับเหมา (Supplier)'&&!supplierName)return msg('กรุณาระบุชื่อผู้รับเหมา (Supplier)');const b=document.getElementById('saveInspection');b.disabled=true;b.textContent='กำลังบันทึก...';try{await apiPost('saveInspection',data);appData=await confirmInspection(data.equipmentId);closeInspect();render();msg('ตรวจพบผลตรวจใหม่ใน Google Sheets แล้ว')}catch(e){msg(e.message)}finally{b.disabled=false;b.textContent='บันทึกผลตรวจสอบ'}}
+
+async function getExportRows(){
+  msg('กำลังเตรียมข้อมูลสำหรับ Export...');
+  const d=await apiGet(document.getElementById('areaFilter').value,'getExportData');
+  return d.inspections||[];
+}
+function exportExcel(){
+  getExportRows().then(rows=>{
+    if(!rows.length)return msg('ยังไม่มีประวัติผลตรวจสอบให้ Export');
+    if(typeof XLSX==='undefined')return msg('โหลดเครื่องมือ Excel ไม่สำเร็จ กรุณารีเฟรชหน้าเว็บแล้วลองใหม่');
+    const data=rows.map(r=>({
+      'รหัสอุปกรณ์':r.EquipmentID,'ชื่ออุปกรณ์':r['ชื่ออุปกรณ์'],'พื้นที่':r['พื้นที่'],
+      'ประเภทอุปกรณ์':r['ประเภทอุปกรณ์'],'วันที่ตรวจสอบ':r['วันที่ตรวจสอบ'],
+      'เดือนที่ตรวจสอบ':r['เดือนที่ตรวจสอบ'],'ผลตรวจ':r['ผลตรวจ'],
+      'หมายเหตุ':r['หมายเหตุ'],'ผู้ตรวจสอบ':r['ผู้ตรวจสอบ'],'ลิงก์ภาพถ่าย':r.PhotoURL
+    }));
+    const wb=XLSX.utils.book_new();const ws=XLSX.utils.json_to_sheet(data);
+    ws['!cols']=[{wch:18},{wch:25},{wch:22},{wch:24},{wch:22},{wch:16},{wch:16},{wch:35},{wch:28},{wch:48}];
+    XLSX.utils.book_append_sheet(wb,ws,'Inspection History');
+    XLSX.writeFile(wb,'Emergency_Inspection_Report_'+new Date().toISOString().slice(0,10)+'.xlsx');
+    msg('ดาวน์โหลดไฟล์ Excel แล้ว');
+  }).catch(e=>msg('Export Excel ไม่สำเร็จ: '+e.message));
+}
+function exportPDF(){
+  getExportRows().then(rows=>{
+    if(!rows.length)return msg('ยังไม่มีประวัติผลตรวจสอบให้ Export');
+    const w=window.open('','_blank');if(!w)return msg('เบราว์เซอร์บล็อกหน้าต่างรายงาน กรุณาอนุญาต Pop-up');
+    const area=document.getElementById('areaFilter').value;
+    const escHtml=v=>esc(v);
+    const body=rows.map((r,i)=>`<tr><td>${i+1}</td><td>${escHtml(r.EquipmentID)}</td><td>${escHtml(r['ชื่ออุปกรณ์'])}</td><td>${escHtml(r['พื้นที่'])}</td><td>${escHtml(r['วันที่ตรวจสอบ'])}</td><td>${escHtml(r['ผลตรวจ'])}</td><td>${escHtml(r['ผู้ตรวจสอบ'])}</td><td>${escHtml(r['หมายเหตุ'])}</td><td>${r.PhotoURL?`<a href="${escHtml(r.PhotoURL)}">เปิดภาพ</a>`:'-'}</td></tr>`).join('');
+    w.document.write(`<!doctype html><html lang="th"><head><meta charset="utf-8"><title>รายงานผลตรวจอุปกรณ์ฉุกเฉิน</title><style>body{font-family:Arial,'Noto Sans Thai',sans-serif;color:#333;padding:22px}h1{font-size:20px;color:#8f4c57}p{font-size:12px;color:#555}table{border-collapse:collapse;width:100%;font-size:10px}th,td{border:1px solid #bbb;padding:6px;text-align:left;vertical-align:top}th{background:#fbeaec} @page{size:A4 landscape;margin:12mm}@media print{button{display:none}}</style></head><body><h1>รายงานผลการตรวจสอบอุปกรณ์ป้องกันเหตุฉุกเฉิน</h1><p>พื้นที่: ${escHtml(area)} · วันที่ออกรายงาน: ${new Date().toLocaleString('th-TH')} · จำนวน ${rows.length} รายการ</p><button onclick="window.print()">พิมพ์ / บันทึกเป็น PDF</button><table><thead><tr><th>ลำดับ</th><th>รหัส</th><th>อุปกรณ์</th><th>พื้นที่</th><th>วันที่ตรวจ</th><th>ผลตรวจ</th><th>ผู้ตรวจสอบ</th><th>หมายเหตุ</th><th>ภาพถ่าย</th></tr></thead><tbody>${body}</tbody></table><script>window.onload=()=>setTimeout(()=>window.print(),400)<\/script></body></html>`);
+    w.document.close();
+  }).catch(e=>msg('Export PDF ไม่สำเร็จ: '+e.message));
+}
+
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 loadData();
-</script></body></html>
+</script><script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script></body></html>
