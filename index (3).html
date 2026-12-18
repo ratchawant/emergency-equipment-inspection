@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-<link rel="icon" href="favicon.ico" type="image/x-icon">
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ระบบตรวจสอบอุปกรณ์ป้องกันเหตุฉุกเฉิน</title>
 <style>
@@ -99,8 +98,23 @@ function render(){
  const c=appData.counts||{};
  ['total','checked','pending','fail'].forEach(k=>document.getElementById(k).textContent=c[k]||0);
  document.getElementById('monthLabel').textContent='เดือนที่ตรวจสอบ: '+appData.month;
- const icons=['🧯','🚒','💧','🚿','🚨','🔦','🟩','☣️','👁️','🚿','😷','🛏️'];
- document.getElementById('typeGrid').innerHTML=(appData.types||[]).map((t,i)=>`<div class="type-item"><span>${icons[i]||'📦'} ${esc(t)}</span><b>${(appData.typeCounts||{})[t]||0}</b></div>`).join('');
+ const typeEmoji={
+  'รถวีลแชร์':'♿',
+  'เครื่อง AED':'⚡',
+  'สายฉีดน้ำดับเพลิง':'🚒',
+  'ระบบล็อกน้ำ':'💧',
+  'ระบบล็อกอากาศ':'🌬️',
+  'หัวรับน้ำดับเพลิง':'🚰'
+ };
+ // แสดง 6 ประเภทใหม่ในสรุป แม้ยังไม่มีข้อมูลในชีต (จำนวนเริ่มต้นเป็น 0)
+ const addedTypes=Object.keys(typeEmoji);
+ const allTypes=[...new Set([...(appData.types||[]),...addedTypes])];
+ const fallbackIcons=['🧯','🚒','💧','🚿','🚨','🔦','🟩','☣️','👁️','🚿','😷','🛏️'];
+ document.getElementById('typeGrid').innerHTML=allTypes.map((t,i)=>{
+  const icon=typeEmoji[t]||fallbackIcons[i]||'📦';
+  const count=(appData.typeCounts||{})[t]||0;
+  return `<div class="type-item"><span>${icon} ${esc(t)}</span><b>${count}</b></div>`;
+ }).join('');
  const q=document.getElementById('search').value.trim().toLowerCase();
  const sf=document.getElementById('statusFilter')?.value||'all';
  let list=(appData.equipment||[]).filter(e=>{
