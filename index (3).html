@@ -92,7 +92,40 @@ function msg(t){const el=document.getElementById('message');el.textContent=t;el.
 function apiGet(area){return new Promise((resolve,reject)=>{const cb='apiCallback_'+Date.now()+'_'+Math.floor(Math.random()*10000);const s=document.createElement('script');const timer=setTimeout(()=>{cleanup();reject(new Error('หมดเวลาการเชื่อมต่อ Apps Script'))},20000);function cleanup(){clearTimeout(timer);delete window[cb];s.remove()}window[cb]=d=>{cleanup();if(d&&d.ok===false)reject(new Error(d.error));else resolve(d)};s.onerror=()=>{cleanup();reject(new Error('เชื่อมต่อ Apps Script ไม่สำเร็จ กรุณาตรวจสอบสิทธิ์ Web App'))};s.src=API_URL+'?api=1&callback='+cb+'&area='+encodeURIComponent(area||'ทุกพื้นที่')+'&_='+Date.now();document.body.appendChild(s)})}
 function jsonp(params){return new Promise((resolve,reject)=>{const cb='apiCallback_'+Date.now()+'_'+Math.floor(Math.random()*10000);const s=document.createElement('script');const timer=setTimeout(()=>{cleanup();reject(new Error('หมดเวลาการเชื่อมต่อ Apps Script'))},15000);function cleanup(){clearTimeout(timer);delete window[cb];s.remove()}window[cb]=d=>{cleanup();resolve(d)};s.onerror=()=>{cleanup();reject(new Error('เชื่อมต่อ Apps Script ไม่สำเร็จ'))};s.src=API_URL+'?api=1&callback='+cb+'&'+new URLSearchParams(params).toString()+'&_='+Date.now();document.body.appendChild(s)})}
 async function apiPost(action,data,token){try{await fetch(API_URL,{method:'POST',mode:'no-cors',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,data,token})});return true}catch(e){throw new Error('ส่งข้อมูลไป Apps Script ไม่สำเร็จ: '+e.message)}}
-async function adminLogin(){const u=document.getElementById('adminUsername').value.trim(),p=document.getElementById('adminPassword').value;if(!u||!p)return msg('กรุณากรอกชื่อผู้ใช้และรหัสผ่าน');const b=document.getElementById('adminLoginSubmit');b.disabled=true;b.textContent='กำลังตรวจสอบ...';try{const nonce=Array.from(crypto.getRandomValues(new Uint8Array(18))).map(x=>x.toString(16).padStart(2,'0')).join('');await fetch(API_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'adminLogin',username:u,password:p,nonce})});let result=null;for(let i=0;i<12;i++){await sleep(500);result=await jsonp({action:'pollLogin',nonce});if(result&&result.token)break}if(!result||!result.token)throw new Error(result&&result.error?result.error:'เข้าสู่ระบบไม่สำเร็จ กรุณาตรวจสอบรหัสผ่านและ Script Properties');adminToken=result.token;localStorage.setItem('eei_admin_token',adminToken);document.getElementById('adminPassword').value='';closeModal('adminLoginModal');updateAdminUI();render();msg('เข้าสู่ระบบ Admin สำเร็จ')}catch(e){msg(e.message)}finally{b.disabled=false;b.textContent='เข้าสู่ระบบ'}}
+async function adminLogin(){
+ const u=document.getElementById('adminUsername').value.trim();
+ const p=document.getElementById('adminPassword').value;
+ if(!u||!p)return msg('กรุณากรอกชื่อผู้ใช้และรหัสผ่าน');
+ const b=document.getElementById('adminLoginSubmit');
+ b.disabled=true;b.textContent='กำลังตรวจสอบ...';
+ try{
+  const nonce=Array.from(crypto.getRandomValues(new Uint8Array(18))).map(x=>x.toString(16).padStart(2,'0')).join('');
+  // POST แบบ no-cors ใช้ส่งรหัสผ่านโดยไม่ใส่ไว้ใน URL
+  await fetch(API_URL,{
+   method:'POST',mode:'no-cors',
+   headers:{'Content-Type':'text/plain;charset=utf-8'},
+   body:JSON.stringify({action:'adminLogin',username:u,password:p,nonce})
+  });
+  let result=null;
+  for(let i=0;i<20;i++){
+   await sleep(350);
+   result=await jsonp({action:'pollLogin',nonce});
+   if(result&&(result.token||result.error))break;
+  }
+  if(!result||!result.token){
+   throw new Error(result&&result.error?result.error:'ไม่ได้รับผลตอบกลับจาก Apps Script ภายใน 7 วินาที กรุณาลองใหม่');
+  }
+  adminToken=result.token;
+  localStorage.setItem('eei_admin_token',adminToken);
+  document.getElementById('adminPassword').value='';
+  closeModal('adminLoginModal');
+  updateAdminUI();render();msg('เข้าสู่ระบบ Admin สำเร็จ');
+ }catch(e){
+  msg(e.message||'เข้าสู่ระบบไม่สำเร็จ กรุณาลองใหม่');
+ }finally{
+  b.disabled=false;b.textContent='เข้าสู่ระบบ';
+ }
+}
 async function verifyAdminSession(){if(!adminToken){updateAdminUI();return}try{const r=await jsonp({action:'checkSession',token:adminToken});if(!r.ok){adminToken='';localStorage.removeItem('eei_admin_token')}}catch(e){adminToken='';localStorage.removeItem('eei_admin_token')}updateAdminUI()}
 function updateAdminUI(){const yes=!!adminToken;document.getElementById('adminLoginBtn').style.display=yes?'none':'';document.getElementById('adminAddBtn').style.display=yes?'':'none';document.getElementById('adminLogoutBtn').style.display=yes?'':'none'}
 async function adminLogout(){if(adminToken){apiPost('adminLogout',{},adminToken).catch(()=>{})}adminToken='';localStorage.removeItem('eei_admin_token');updateAdminUI();render();msg('ออกจากระบบ Admin แล้ว')}
