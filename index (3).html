@@ -3,122 +3,102 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ระบบตรวจสอบอุปกรณ์ป้องกันเหตุฉุกเฉิน</title>
+<link rel="icon" href="favicon.ico" type="image/x-icon">
 <style>
-
-:root{
-  --red:#d96b78;--red-dark:#bd5261;--red-soft:#fff0f1;--red-pale:#fff7f7;
-  --bg:#fff8f8;--line:#f1dfe1;--muted:#8b7478;--text:#49383b;
-  --green:#39866a;--green-soft:#eaf6f0;--amber:#a87535;--amber-soft:#fff5e7;
-  --shadow:0 5px 18px rgba(151,78,88,.07)
-}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);font-family:Arial,"Noto Sans Thai",sans-serif;color:var(--text)}
+:root{--red:#d96b78;--red-dark:#bd5261;--red-soft:#fff0f1;--red-pale:#fff7f7;--bg:#fff8f8;--line:#f1dfe1;--muted:#8b7478;--text:#49383b;--green:#39866a;--green-soft:#eaf6f0;--amber:#a87535;--amber-soft:#fff5e7;--shadow:0 5px 18px rgba(151,78,88,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,"Noto Sans Thai",sans-serif;color:var(--text)}
 header{background:linear-gradient(120deg,#fff,#fdebed);color:#613f45;padding:20px max(18px,calc((100% - 1120px)/2));border-bottom:1px solid var(--line)}
-header h1{margin:0 0 5px;font-size:22px;color:#a94f5d}
-header p{margin:0;color:#92777c;font-size:13px}
-main{max-width:1120px;margin:18px auto;padding:0 16px}
-.toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-bottom:13px}
+header h1{margin:0 0 5px;font-size:22px;color:#a94f5d}header p{margin:0;color:#92777c;font-size:13px}
+main{max-width:1120px;margin:18px auto;padding:0 16px}.toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-bottom:13px}
 select,input,textarea{font:inherit;border:1px solid var(--line);border-radius:11px;padding:10px 12px;background:#fff;color:var(--text);min-width:0;outline:none}
-select:focus,input:focus,textarea:focus{border-color:#df9ba3;box-shadow:0 0 0 3px #fce8ea}
-.toolbar select{min-width:175px}.toolbar input{flex:1;min-width:220px}
-button{border:0;border-radius:11px;padding:10px 15px;background:var(--red);color:white;font-weight:700;cursor:pointer;transition:.18s}
-button:hover{background:var(--red-dark);transform:translateY(-1px)}
-button.secondary{background:#fff0f1;color:#a6505d;border:1px solid #f3dadd}
-button.secondary:hover{background:#ffe5e8}
-button:disabled{opacity:.5;cursor:not-allowed;transform:none}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:13px}
-.stat,.panel,.equipment{background:#fff;border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow)}
+select:focus,input:focus,textarea:focus{border-color:#df9ba3;box-shadow:0 0 0 3px #fce8ea}.toolbar select{min-width:175px}.toolbar input{flex:1;min-width:220px}
+button{border:0;border-radius:11px;padding:10px 15px;background:var(--red);color:white;font-weight:700;cursor:pointer;transition:.18s}button:hover{background:var(--red-dark);transform:translateY(-1px)}
+button.secondary{background:#fff0f1;color:#a6505d;border:1px solid #f3dadd}button.secondary:hover{background:#ffe5e8}button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:13px}.stat,.panel,.equipment{background:#fff;border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow)}
 .stat{padding:12px 15px}.stat .emoji{font-size:20px}.stat .num{font-size:25px;font-weight:800;margin:3px 0;color:#a94f5d}.stat small{color:var(--muted);font-size:12px}
-.panel{padding:13px 15px;margin-bottom:15px}.panel h2{font-size:15px;margin:0 0 10px;color:#80565d}
-.type-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
-.type-item{padding:8px 10px;border-radius:10px;background:var(--red-pale);border:1px solid #f7e8e9;display:flex;justify-content:space-between;gap:8px;font-size:12px}
-.type-item b{color:var(--red-dark)}
-.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:17px 0 9px}
-.section-head h2{font-size:17px;margin:0;color:#80565d}
-.hint{font-size:12px;color:var(--muted);line-height:1.5}
-.cards{display:grid;grid-template-columns:1fr;gap:7px}
-.equipment{padding:10px 13px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 14px;border-radius:12px}
-.equipment-main{min-width:0}
-.equipment h3{margin:0 0 3px;font-size:14px;color:#65474c}
-.meta{font-size:11px;color:var(--muted);line-height:1.5}
+.panel{padding:13px 15px;margin-bottom:15px}.panel h2{font-size:15px;margin:0 0 10px;color:#80565d}.type-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.type-item{padding:8px 10px;border-radius:10px;background:var(--red-pale);border:1px solid #f7e8e9;display:flex;justify-content:space-between;gap:8px;font-size:12px}.type-item b{color:var(--red-dark)}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:17px 0 9px}.section-head h2{font-size:17px;margin:0;color:#80565d}.hint{font-size:12px;color:var(--muted);line-height:1.5}
+.cards{display:grid;grid-template-columns:1fr;gap:7px}.equipment{padding:10px 13px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 14px;border-radius:12px}
+.equipment-main{min-width:0}.equipment h3{margin:0 0 3px;font-size:14px;color:#65474c}.meta{font-size:11px;color:var(--muted);line-height:1.5}
 .status{display:inline-flex;align-items:center;border-radius:20px;padding:4px 8px;font-size:10px;font-weight:700;margin:5px 5px 0 0;white-space:nowrap}
-.ok{background:var(--green-soft);color:var(--green)}
-.pending{background:var(--amber-soft);color:var(--amber)}
-.fail{background:var(--red-soft);color:var(--red-dark)}
-.equipment .actions{display:flex;gap:6px;align-items:center}
-.equipment button{font-size:11px;padding:8px 11px;white-space:nowrap}
+.ok{background:var(--green-soft);color:var(--green)}.pending{background:var(--amber-soft);color:var(--amber)}.fail{background:var(--red-soft);color:var(--red-dark)}
+.equipment .actions{display:flex;gap:6px;align-items:center}.equipment button{font-size:11px;padding:8px 11px;white-space:nowrap}
 .empty{text-align:center;color:var(--muted);padding:28px;background:#fff;border:1px dashed var(--line);border-radius:14px}
-.pagination{display:flex;justify-content:center;align-items:center;gap:10px;padding:13px 0 25px}
-.pagination button{padding:7px 12px;font-size:12px}
-#pageInfo{font-size:12px;color:var(--muted)}
-.modal{position:fixed;inset:0;background:#49383b99;display:none;align-items:center;justify-content:center;padding:16px;z-index:5;overflow:auto}
-.modal.show{display:flex}.dialog{background:white;border:1px solid var(--line);border-radius:18px;width:min(560px,100%);padding:20px;max-height:94vh;overflow:auto;box-shadow:0 15px 50px #59353b33}
-.dialog h2{margin:0 0 15px;font-size:18px;color:#8f4c57}
-.field{margin:11px 0}.field label{display:block;font-size:13px;font-weight:700;margin-bottom:6px;color:#79575d}
-.field input,.field select,.field textarea{width:100%}.field textarea{min-height:75px;resize:vertical}
-.close{float:right;background:#fff0f1;color:#a6505d;padding:7px 11px}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-video,canvas,.preview{width:100%;border-radius:12px;background:#21191a;max-height:290px;object-fit:contain}
-.preview{display:none;background:#fff5f5}
+.pagination{display:flex;justify-content:center;align-items:center;gap:10px;padding:13px 0 25px}.pagination button{padding:7px 12px;font-size:12px}#pageInfo{font-size:12px;color:var(--muted)}
+.modal{position:fixed;inset:0;background:#49383b99;display:none;align-items:center;justify-content:center;padding:16px;z-index:5;overflow:auto}.modal.show{display:flex}
+.dialog{background:white;border:1px solid var(--line);border-radius:18px;width:min(560px,100%);padding:20px;max-height:94vh;overflow:auto;box-shadow:0 15px 50px #59353b33}
+.dialog h2{margin:0 0 15px;font-size:18px;color:#8f4c57}.field{margin:11px 0}.field label{display:block;font-size:13px;font-weight:700;margin-bottom:6px;color:#79575d}
+.field input,.field select,.field textarea{width:100%}.field textarea{min-height:75px;resize:vertical}.close{float:right;background:#fff0f1;color:#a6505d;padding:7px 11px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}video,canvas,.preview{width:100%;border-radius:12px;background:#21191a;max-height:290px;object-fit:contain}.preview{display:none;background:#fff5f5}
 .dialog-actions{display:flex;gap:9px;margin-top:17px}.dialog-actions button{flex:1}
 #message{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);padding:12px 18px;border-radius:12px;background:#70474e;color:white;display:none;z-index:10;max-width:90%;font-size:13px;box-shadow:var(--shadow)}
 @media(max-width:850px){.type-grid{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:560px){
- header{padding:17px 15px}header h1{font-size:18px}main{margin:13px auto;padding:0 11px}
- .stats{grid-template-columns:repeat(2,1fr);gap:8px}.stat{padding:10px 12px}
- .toolbar>*{width:100%}.toolbar input{min-width:100%}
- .equipment{grid-template-columns:1fr;gap:7px}.equipment .actions button{width:100%}
- .type-grid{grid-template-columns:1fr 1fr}.row{grid-template-columns:1fr}
- .section-head{align-items:flex-start;flex-direction:column;gap:3px}
-}
-
-</style></head>
+@media(max-width:560px){header{padding:17px 15px}header h1{font-size:18px}main{margin:13px auto;padding:0 11px}.stats{grid-template-columns:repeat(2,1fr);gap:8px}.stat{padding:10px 12px}.toolbar>*{width:100%}.toolbar input{min-width:100%}.equipment{grid-template-columns:1fr;gap:7px}.equipment .actions button{width:100%}.type-grid{grid-template-columns:1fr 1fr}.row{grid-template-columns:1fr}.section-head{align-items:flex-start;flex-direction:column;gap:3px}}
+</style>
+</head>
 <body>
 <header><h1>🛡️ ระบบตรวจสอบอุปกรณ์ป้องกันเหตุฉุกเฉิน</h1><p>Emergency Equipment Inspection System · สำหรับพนักงานตรวจสอบและบันทึกผล</p></header>
 <main>
-<div class="toolbar"><select id="areaFilter" onchange="loadData()"><option>ทุกพื้นที่</option><option>โรงงานคิวพี</option><option>โรงงานมายองเนส</option><option>ระบบโซล่าเซลล์</option><option>คลังเช่า</option></select><input id="search" placeholder="🔎 ค้นหารหัส / ชื่อ / ประเภท / ตำแหน่ง" oninput="currentPage=1;render()"><select id="statusFilter" onchange="currentPage=1;render()"><option value="all">ทุกสถานะ</option><option value="pending">รอตรวจเดือนนี้</option><option value="checked">ตรวจแล้วเดือนนี้</option><option value="fail">ผลล่าสุดพบปัญหา</option></select><button class="secondary" onclick="loadData()">↻ รีเฟรช</button><button onclick="exportExcel()">📊 Export Excel</button><button class="secondary" onclick="exportPDF()">📄 Export PDF</button></div>
-<div class="stats"><div class="stat"><div class="emoji">🧰</div><div class="num" id="total">0</div><small>อุปกรณ์ทั้งหมด</small></div><div class="stat"><div class="emoji">✅</div><div class="num" id="checked">0</div><small>ตรวจแล้วเดือนนี้</small></div><div class="stat"><div class="emoji">⏳</div><div class="num" id="pending">0</div><small>รอตรวจเดือนนี้</small></div><div class="stat"><div class="emoji">⚠️</div><div class="num" id="fail">0</div><small>พบปัญหาจากผลตรวจล่าสุด</small></div></div>
+<div class="toolbar">
+<select id="areaFilter" onchange="loadData()"><option>ทุกพื้นที่</option><option>โรงงานคิวพี</option><option>โรงงานมายองเนส</option><option>ระบบโซล่าเซลล์</option><option>คลังเช่า</option></select>
+<input id="search" placeholder="🔎 ค้นหารหัส / ชื่อ / ประเภท / ตำแหน่ง" oninput="currentPage=1;render()">
+<select id="statusFilter" onchange="currentPage=1;render()"><option value="all">ทุกสถานะ</option><option value="pending">รอตรวจเดือนนี้</option><option value="checked">ตรวจแล้วเดือนนี้</option><option value="fail">ผลล่าสุดพบปัญหา</option></select>
+<button class="secondary" onclick="loadData()">↻ รีเฟรช</button><button onclick="exportExcel()">📊 Export Excel</button><button class="secondary" onclick="exportPDF()">📄 Export PDF</button>
+</div>
+<div class="stats">
+<div class="stat"><div class="emoji">🧰</div><div class="num" id="total">0</div><small>อุปกรณ์ทั้งหมด</small></div>
+<div class="stat"><div class="emoji">✅</div><div class="num" id="checked">0</div><small>ตรวจแล้วเดือนนี้</small></div>
+<div class="stat"><div class="emoji">⏳</div><div class="num" id="pending">0</div><small>รอตรวจเดือนนี้</small></div>
+<div class="stat"><div class="emoji">⚠️</div><div class="num" id="fail">0</div><small>พบปัญหาจากผลตรวจล่าสุด</small></div>
+</div>
 <section class="panel"><h2>📊 จำนวนอุปกรณ์แยกตามประเภท</h2><div class="type-grid" id="typeGrid"></div></section>
-<div class="section-head"><h2>📋 รายการอุปกรณ์</h2><span class="hint" id="monthLabel"></span></div><div class="cards" id="equipmentList"><div class="empty">กำลังโหลดข้อมูล...</div></div><div class="pagination" id="pagination" style="display:none"><button class="secondary" id="prevPage" onclick="changePage(-1)">ก่อนหน้า</button><span id="pageInfo"></span><button class="secondary" id="nextPage" onclick="changePage(1)">ถัดไป</button></div>
+<div class="section-head"><h2>📋 รายการอุปกรณ์</h2><span class="hint" id="monthLabel"></span></div>
+<div class="cards" id="equipmentList"><div class="empty">กำลังโหลดข้อมูล...</div></div>
+<div class="pagination" id="pagination" style="display:none"><button class="secondary" id="prevPage" onclick="changePage(-1)">ก่อนหน้า</button><span id="pageInfo"></span><button class="secondary" id="nextPage" onclick="changePage(1)">ถัดไป</button></div>
 </main>
-<div class="modal" id="inspectModal"><div class="dialog"><button class="close" onclick="closeInspect()">✕</button><h2>📸 บันทึกผลการตรวจสอบ</h2><div id="inspectName" class="hint"></div><div class="field"><label>ชื่อผู้ตรวจสอบ *</label><select id="inspector" onchange="toggleSupplierField()"><option value="">-- เลือกชื่อผู้ตรวจสอบ --</option><option>ณัฐชา (พี่บั้ม)</option><option>กาญจนา (ชม)</option><option>สมควร (แจ็ค)</option><option>กาญจนา (พู่)</option><option>รชวรร (ปอย)</option><option>กิตติพัฒน์ (เมฆ)</option><option value="ผู้รับเหมา (Supplier)">ผู้รับเหมา (Supplier)</option></select></div><div class="field" id="supplierField" style="display:none"><label>ระบุชื่อผู้รับเหมา (Supplier) *</label><input id="supplierName" placeholder="กรอกชื่อบริษัทหรือชื่อผู้รับเหมา"></div><div class="field"><label>ผลการตรวจสอบ *</label><select id="result"><option value="">-- เลือกผลตรวจ --</option><option>ปกติ</option><option>พบปัญหา</option></select></div><div class="field"><label>หมายเหตุ</label><textarea id="note" placeholder="รายละเอียดเพิ่มเติม (ถ้ามี)"></textarea></div><div class="field"><label>ภาพถ่ายยืนยัน *</label><video id="video" autoplay muted playsinline webkit-playsinline></video><canvas id="canvas" style="display:none"></canvas><img id="preview" class="preview" alt="ภาพที่ถ่าย"><div class="dialog-actions"><button class="secondary" onclick="startCamera()">เปิดกล้อง</button><button id="takePhoto" onclick="takePhoto()" disabled>ถ่ายภาพ</button></div><p class="hint">ต้องถ่ายภาพด้วยกล้องในหน้านี้ ภาพต้องเป็น JPEG, PNG หรือ WEBP</p></div><div class="dialog-actions"><button class="secondary" onclick="closeInspect()">ยกเลิก</button><button id="saveInspection" onclick="submitInspection()" disabled>บันทึกผลตรวจสอบ</button></div></div></div>
-<div id="message"></div>
+<div class="modal" id="inspectModal"><div class="dialog">
+<button class="close" onclick="closeInspect()">✕</button><h2>📸 บันทึกผลการตรวจสอบ</h2><div id="inspectName" class="hint"></div>
+<div class="field"><label>ชื่อผู้ตรวจสอบ *</label><select id="inspector" onchange="toggleSupplierField()"><option value="">-- เลือกชื่อผู้ตรวจสอบ --</option><option>ณัฐชา (พี่บั้ม)</option><option>กาญจนา (ชม)</option><option>สมควร (แจ็ค)</option><option>กาญจนา (พู่)</option><option>รชวรร (ปอย)</option><option>กิตติพัฒน์ (เมฆ)</option><option value="ผู้รับเหมา (Supplier)">ผู้รับเหมา (Supplier)</option></select></div>
+<div class="field" id="supplierField" style="display:none"><label>ระบุชื่อผู้รับเหมา (Supplier) *</label><input id="supplierName" placeholder="กรอกชื่อบริษัทหรือชื่อผู้รับเหมา"></div>
+<div class="field"><label>ผลการตรวจสอบ *</label><select id="result"><option value="">-- เลือกผลตรวจ --</option><option>ปกติ</option><option>พบปัญหา</option></select></div>
+<div class="field"><label>หมายเหตุ</label><textarea id="note" placeholder="รายละเอียดเพิ่มเติม (ถ้ามี)"></textarea></div>
+<div class="field"><label>ภาพถ่ายยืนยัน *</label><video id="video" autoplay muted playsinline webkit-playsinline></video><canvas id="canvas" style="display:none"></canvas><img id="preview" class="preview" alt="ภาพที่ถ่าย">
+<div class="dialog-actions"><button class="secondary" onclick="startCamera()">เปิดกล้อง</button><button id="takePhoto" onclick="takePhoto()" disabled>ถ่ายภาพ</button></div><p class="hint">ต้องถ่ายภาพด้วยกล้องในหน้านี้ ภาพต้องเป็น JPEG, PNG หรือ WEBP</p></div>
+<div class="dialog-actions"><button class="secondary" onclick="closeInspect()">ยกเลิก</button><button id="saveInspection" onclick="submitInspection()" disabled>บันทึกผลตรวจสอบ</button></div>
+</div></div><div id="message"></div>
 <script>
-// GitHub Pages frontend -> Google Apps Script backend
 const API_URL='https://script.google.com/a/macros/kpthai.com/s/AKfycbxzUVRInJQURmcplODS7r6mSQ4YsHscFMbYGSG_J7lsi5DwvC02vqFYixy7jRSt9_A/exec';
 let appData=null,selectedEquipment=null,cameraStream=null,capturedImage=null,currentPage=1;const PAGE_SIZE=20;
 function msg(t){const el=document.getElementById('message');el.textContent=t;el.style.display='block';clearTimeout(window.msgTimer);window.msgTimer=setTimeout(()=>el.style.display='none',5000)}
 function apiGet(area,action='getInitialData'){return new Promise((resolve,reject)=>{const cb='apiCallback_'+Date.now()+'_'+Math.floor(Math.random()*10000);const s=document.createElement('script');const timer=setTimeout(()=>{cleanup();reject(new Error('หมดเวลาการเชื่อมต่อ Apps Script'))},20000);function cleanup(){clearTimeout(timer);delete window[cb];s.remove()}window[cb]=d=>{cleanup();if(d&&d.ok===false)reject(new Error(d.error));else resolve(d)};s.onerror=()=>{cleanup();reject(new Error('เชื่อมต่อ Apps Script ไม่สำเร็จ กรุณาตรวจสอบสิทธิ์ Web App'))};s.src=API_URL+'?api=1&action='+encodeURIComponent(action)+'&callback='+cb+'&area='+encodeURIComponent(area||'ทุกพื้นที่')+'&_='+Date.now();document.body.appendChild(s)})}
 async function apiPost(action,data){try{await fetch(API_URL,{method:'POST',mode:'no-cors',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,data})});return true}catch(e){throw new Error('ส่งข้อมูลไป Apps Script ไม่สำเร็จ: '+e.message)}}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-async function confirmInspection(id){for(let i=0;i<10;i++){await sleep(1500);const d=await apiGet(document.getElementById('areaFilter').value);const e=d.equipment.find(x=>String(x.ID)===String(id));if(e&&e.inspectedThisMonth)return d}throw new Error('ยังไม่พบผลตรวจในชีตหลังส่งข้อมูล กรุณาตรวจสอบ Apps Script')}
-async function loadData(){document.getElementById('equipmentList').innerHTML='<div class="empty">กำลังโหลดข้อมูล...</div>';try{appData=await apiGet(document.getElementById('areaFilter').value);render()}catch(e){document.getElementById('equipmentList').innerHTML='<div class="empty">'+esc(e.message)+'</div>';msg(e.message)}}
+async function confirmInspection(id){for(let i=0;i<10;i++){await sleep(1500);const d=await apiGet(document.getElementById('areaFilter').value);const e=(d.equipment||[]).find(x=>String(x.ID)===String(id));if(e&&e.inspectedThisMonth)return d}throw new Error('ยังไม่พบผลตรวจในชีตหลังส่งข้อมูล กรุณาตรวจสอบ Apps Script')}
+async function loadData(){document.getElementById('equipmentList').innerHTML='<div class="empty">กำลังโหลดข้อมูล...</div>';try{appData=await apiGet(document.getElementById('areaFilter').value);currentPage=1;render()}catch(e){document.getElementById('equipmentList').innerHTML='<div class="empty">'+esc(e.message)+'</div>';msg(e.message)}}
 function render(){
  if(!appData)return;
  const c=appData.counts||{};
  ['total','checked','pending','fail'].forEach(k=>document.getElementById(k).textContent=c[k]||0);
- document.getElementById('monthLabel').textContent='เดือนที่ตรวจสอบ: '+appData.month;
- const typeEmoji={
-  'รถวีลแชร์':'♿',
-  'เครื่อง AED':'⚡',
-  'สายฉีดน้ำดับเพลิง':'🚒',
-  'ระบบล็อกน้ำ':'💧',
-  'ระบบล็อกอากาศ':'🌬️',
-  'หัวรับน้ำดับเพลิง':'🚰',
-  'หน้ากากป้องกันแก๊สพิษ':'😷'
- };
- // แสดง 6 ประเภทใหม่ในสรุป แม้ยังไม่มีข้อมูลในชีต (จำนวนเริ่มต้นเป็น 0)
+ document.getElementById('monthLabel').textContent='เดือนที่ตรวจสอบ: '+(appData.month||'-');
+ const typeEmoji={'รถวีลแชร์':'♿','เครื่อง AED':'⚡','สายฉีดน้ำดับเพลิง':'🚒','ระบบล็อกน้ำ':'💧','ระบบล็อกอากาศ':'🌬️','หัวรับน้ำดับเพลิง':'🚰','หน้ากากป้องกันแก๊สพิษ':'😷'};
+ const fallbackIcons=['🧯','🚒','💧','🚿','🚨','🔦','🟩','☣️','👁️','🚿','😷','🛏️'];
  const addedTypes=Object.keys(typeEmoji);
  const allTypes=[...new Set([...(appData.types||[]),...addedTypes])];
- const fallbackIcons=['🧯','🚒','💧','🚿','🚨','🔦','🟩','☣️','👁️','🚿','😷','🛏️'];
- document.getElementById('typeGrid').innerHTML=allTypes.map((t,i)=>{
+ // นับจากรายการอุปกรณ์ที่ Apps Script ส่งมาโดยตรง ไม่พึ่ง CONFIG.TYPES/typeCounts
+ // จึงนับประเภทใหม่ได้ทันทีเมื่อรายการนั้นมีอยู่ใน Equipment และ API ส่งข้อมูลกลับมา
+ const equipmentRows=appData.equipment||[];
+ const countsByType={};
+ equipmentRows.forEach(e=>{const t=String(e['ประเภทอุปกรณ์']||'').trim();if(t)countsByType[t]=(countsByType[t]||0)+1});
+ // ถ้ามีประเภทอื่นในชีตนอกเหนือจากรายการตั้งต้น ให้แสดงในสรุปด้วย
+ const allTypesWithSheet=[...new Set([...allTypes,...Object.keys(countsByType)])];
+ document.getElementById('typeGrid').innerHTML=allTypesWithSheet.map((t,i)=>{
   const icon=typeEmoji[t]||fallbackIcons[i]||'📦';
-  const count=(appData.typeCounts||{})[t]||0;
-  return `<div class="type-item"><span>${icon} ${esc(t)}</span><b>${count}</b></div>`;
+  return `<div class="type-item"><span>${icon} ${esc(t)}</span><b>${countsByType[t]||0}</b></div>`;
  }).join('');
  const q=document.getElementById('search').value.trim().toLowerCase();
  const sf=document.getElementById('statusFilter')?.value||'all';
- let list=(appData.equipment||[]).filter(e=>{
+ let list=equipmentRows.filter(e=>{
   const text=[e.ID,e['ชื่ออุปกรณ์'],e['ประเภทอุปกรณ์'],e['พื้นที่'],e['ตำแหน่งติดตั้ง']].join(' ').toLowerCase();
   if(!text.includes(q))return false;
   if(sf==='pending'&&e.inspectedThisMonth)return false;
@@ -126,17 +106,14 @@ function render(){
   if(sf==='fail'&&(!e.latestInspection||e.latestInspection.result!=='พบปัญหา'))return false;
   return true;
  });
- const pages=Math.max(1,Math.ceil(list.length/PAGE_SIZE));
- if(currentPage>pages)currentPage=pages;
+ const pages=Math.max(1,Math.ceil(list.length/PAGE_SIZE));if(currentPage>pages)currentPage=pages;
  const shown=list.slice((currentPage-1)*PAGE_SIZE,currentPage*PAGE_SIZE);
  document.getElementById('equipmentList').innerHTML=shown.length?shown.map(card).join(''):'<div class="empty">ไม่พบรายการอุปกรณ์</div>';
- const pg=document.getElementById('pagination');
- pg.style.display=list.length>PAGE_SIZE?'flex':'none';
+ const pg=document.getElementById('pagination');pg.style.display=list.length>PAGE_SIZE?'flex':'none';
  document.getElementById('pageInfo').textContent=`หน้า ${currentPage} / ${pages} · ${list.length} รายการ`;
- document.getElementById('prevPage').disabled=currentPage<=1;
- document.getElementById('nextPage').disabled=currentPage>=pages;
+ document.getElementById('prevPage').disabled=currentPage<=1;document.getElementById('nextPage').disabled=currentPage>=pages;
 }
-function changePage(delta){currentPage=Math.max(1,currentPage+delta);render();document.getElementById('equipmentList').scrollIntoView({behavior:'smooth',block:'start'});}
+function changePage(delta){currentPage=Math.max(1,currentPage+delta);render();document.getElementById('equipmentList').scrollIntoView({behavior:'smooth',block:'start'})}
 function card(e){
  const status=e.inspectedThisMonth?'<span class="status ok">✓ ตรวจแล้วเดือนนี้</span>':'<span class="status pending">◷ รอตรวจเดือนนี้</span>';
  const latest=e.latestInspection;
@@ -144,108 +121,39 @@ function card(e){
  const btn=e.inspectedThisMonth?'<button class="secondary" disabled>ตรวจแล้วเดือนนี้</button>':`<button onclick="openInspect('${esc(e.ID)}')">📸 บันทึกผลตรวจ</button>`;
  return `<article class="equipment"><div class="equipment-main"><h3>${esc(e.ID)} · ${esc(e['ชื่ออุปกรณ์'])}</h3><div class="meta">${esc(e['ประเภทอุปกรณ์'])} · ${esc(e['พื้นที่'])} · 📍 ${esc(e['ตำแหน่งติดตั้ง']||'-')}</div>${status}${result}<div class="meta">${latest?'ตรวจล่าสุด: '+esc(latest.date):'ยังไม่มีประวัติการตรวจ'}</div></div><div class="actions">${btn}</div></article>`;
 }
-function openInspect(id){selectedEquipment=appData.equipment.find(e=>String(e.ID)===String(id));if(!selectedEquipment)return;if(selectedEquipment.inspectedThisMonth)return msg('อุปกรณ์นี้ตรวจแล้วในเดือนปัจจุบัน');document.getElementById('inspectName').textContent=selectedEquipment['ชื่ออุปกรณ์']+' · '+selectedEquipment['พื้นที่'];document.getElementById('inspector').value='';document.getElementById('supplierName').value='';document.getElementById('supplierField').style.display='none';document.getElementById('result').value='';document.getElementById('note').value='';capturedImage=null;document.getElementById('preview').style.display='none';document.getElementById('video').style.display='block';document.getElementById('takePhoto').disabled=true;document.getElementById('saveInspection').disabled=true;document.getElementById('inspectModal').classList.add('show')}
+function openInspect(id){selectedEquipment=(appData.equipment||[]).find(e=>String(e.ID)===String(id));if(!selectedEquipment)return;if(selectedEquipment.inspectedThisMonth)return msg('อุปกรณ์นี้ตรวจแล้วในเดือนปัจจุบัน');document.getElementById('inspectName').textContent=selectedEquipment['ชื่ออุปกรณ์']+' · '+selectedEquipment['พื้นที่'];document.getElementById('inspector').value='';document.getElementById('supplierName').value='';document.getElementById('supplierField').style.display='none';document.getElementById('result').value='';document.getElementById('note').value='';capturedImage=null;document.getElementById('preview').style.display='none';document.getElementById('video').style.display='block';document.getElementById('takePhoto').disabled=true;document.getElementById('saveInspection').disabled=true;document.getElementById('inspectModal').classList.add('show')}
 async function startCamera(){
-  const v=document.getElementById('video');
-  const takeBtn=document.getElementById('takePhoto');
-  takeBtn.disabled=true;
-  stopCamera();
-  if(!window.isSecureContext && location.hostname!=='localhost'){
-    msg('ไม่สามารถใช้กล้องได้: กรุณาเปิดเว็บไซต์ผ่าน HTTPS');return;
-  }
-  if(!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia!=='function'){
-    msg('เบราว์เซอร์นี้ไม่รองรับการเปิดกล้อง กรุณาเปิดด้วย Chrome หรือ Safari เวอร์ชันล่าสุด');return;
-  }
-  try{
-    // ลองเปิดกล้องหลังเป็นอันดับแรก และมีวิธีสำรองสำหรับมือถือบางรุ่น
-    try{
-      cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
-    }catch(firstError){
-      cameraStream=await navigator.mediaDevices.getUserMedia({video:true,audio:false});
-    }
-    v.muted=true;v.autoplay=true;v.playsInline=true;
-    v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');
-    v.srcObject=cameraStream;v.style.display='block';
-    document.getElementById('preview').style.display='none';
-    await new Promise((resolve,reject)=>{
-      let settled=false;
-      const finish=(err)=>{if(settled)return;settled=true;clearTimeout(timer);err?reject(err):resolve()};
-      const timer=setTimeout(()=>finish(new Error('กล้องไม่ส่งภาพ กรุณาปิดแอปกล้องอื่นแล้วลองใหม่')),8000);
-      v.onloadedmetadata=()=>{v.play().then(()=>{if(v.videoWidth>0)finish();else v.onplaying=()=>finish()}).catch(finish)};
-      if(v.readyState>=1){v.play().then(()=>{if(v.videoWidth>0)finish();else v.onplaying=()=>finish()}).catch(finish)}
-    });
-    takeBtn.disabled=false;
-  }catch(e){
-    stopCamera();
-    const n=e&&e.name||'';
-    let help='เปิดกล้องไม่สำเร็จ';
-    if(n==='NotAllowedError'||n==='PermissionDeniedError')help='ไม่ได้รับอนุญาตใช้กล้อง กรุณากดอนุญาต Camera ในการตั้งค่าเว็บไซต์ของเบราว์เซอร์';
-    else if(n==='NotFoundError'||n==='DevicesNotFoundError')help='ไม่พบกล้องในอุปกรณ์นี้';
-    else if(n==='NotReadableError'||n==='TrackStartError')help='กล้องกำลังถูกใช้งานโดยแอปอื่น กรุณาปิดแอปกล้องหรือแอปประชุมแล้วลองใหม่';
-    else if(n==='OverconstrainedError')help='ไม่พบกล้องที่รองรับ กรุณาลองเปิดกล้องอีกครั้ง';
-    else if(e&&e.message)help=e.message;
-    msg(help+' (รหัส: '+(n||'ไม่ทราบ')+')');
-  }
+ const v=document.getElementById('video'),takeBtn=document.getElementById('takePhoto');takeBtn.disabled=true;stopCamera();
+ if(!window.isSecureContext&&location.hostname!=='localhost'){msg('ไม่สามารถใช้กล้องได้: กรุณาเปิดเว็บไซต์ผ่าน HTTPS');return}
+ if(!navigator.mediaDevices||typeof navigator.mediaDevices.getUserMedia!=='function'){msg('เบราว์เซอร์นี้ไม่รองรับการเปิดกล้อง กรุณาเปิดด้วย Chrome หรือ Safari เวอร์ชันล่าสุด');return}
+ try{
+  try{cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false})}
+  catch(firstError){cameraStream=await navigator.mediaDevices.getUserMedia({video:true,audio:false})}
+  v.muted=true;v.autoplay=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');v.srcObject=cameraStream;v.style.display='block';document.getElementById('preview').style.display='none';
+  await new Promise((resolve,reject)=>{let settled=false;const finish=err=>{if(settled)return;settled=true;clearTimeout(timer);err?reject(err):resolve()};const timer=setTimeout(()=>finish(new Error('กล้องไม่ส่งภาพ กรุณาปิดแอปกล้องอื่นแล้วลองใหม่')),8000);v.onloadedmetadata=()=>{v.play().then(()=>{if(v.videoWidth>0)finish();else v.onplaying=()=>finish()}).catch(finish)};if(v.readyState>=1){v.play().then(()=>{if(v.videoWidth>0)finish();else v.onplaying=()=>finish()}).catch(finish)}});
+  takeBtn.disabled=false;
+ }catch(e){stopCamera();const n=e&&e.name||'';let help='เปิดกล้องไม่สำเร็จ';if(n==='NotAllowedError'||n==='PermissionDeniedError')help='ไม่ได้รับอนุญาตใช้กล้อง กรุณากดอนุญาต Camera ในการตั้งค่าเว็บไซต์ของเบราว์เซอร์';else if(n==='NotFoundError'||n==='DevicesNotFoundError')help='ไม่พบกล้องในอุปกรณ์นี้';else if(n==='NotReadableError'||n==='TrackStartError')help='กล้องกำลังถูกใช้งานโดยแอปอื่น กรุณาปิดแอปกล้องหรือแอปประชุมแล้วลองใหม่';else if(n==='OverconstrainedError')help='ไม่พบกล้องที่รองรับ กรุณาลองเปิดกล้องอีกครั้ง';else if(e&&e.message)help=e.message;msg(help+' (รหัส: '+(n||'ไม่ทราบ')+')')}
 }
-function takePhoto(){
-  const v=document.getElementById('video');
-  if(!cameraStream||!v.videoWidth||!v.videoHeight)return msg('กล้องยังไม่พร้อม กรุณารอภาพจากกล้องแล้วลองถ่ายอีกครั้ง');
-  const c=document.getElementById('canvas');
-  const scale=Math.min(1,1600/v.videoWidth);
-  c.width=Math.round(v.videoWidth*scale);c.height=Math.round(v.videoHeight*scale);
-  const ctx=c.getContext('2d');
-  if(!ctx)return msg('ไม่สามารถประมวลผลภาพได้ กรุณารีเฟรชหน้าเว็บแล้วลองใหม่');
-  ctx.drawImage(v,0,0,c.width,c.height);
-  capturedImage=c.toDataURL('image/jpeg',0.78);
-  const p=document.getElementById('preview');p.src=capturedImage;p.style.display='block';
-  v.style.display='none';document.getElementById('saveInspection').disabled=false;
-  stopCamera();msg('ถ่ายภาพเรียบร้อย กรุณาตรวจสอบภาพก่อนบันทึก');
-}
-function stopCamera(){
-  if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null;}
-  const v=document.getElementById('video');
-  if(v){v.pause();v.srcObject=null;}
-  const takeBtn=document.getElementById('takePhoto');if(takeBtn)takeBtn.disabled=true;
-}
+function takePhoto(){const v=document.getElementById('video');if(!cameraStream||!v.videoWidth||!v.videoHeight)return msg('กล้องยังไม่พร้อม กรุณารอภาพจากกล้องแล้วลองถ่ายอีกครั้ง');const c=document.getElementById('canvas'),scale=Math.min(1,1600/v.videoWidth);c.width=Math.round(v.videoWidth*scale);c.height=Math.round(v.videoHeight*scale);const ctx=c.getContext('2d');if(!ctx)return msg('ไม่สามารถประมวลผลภาพได้ กรุณารีเฟรชหน้าเว็บแล้วลองใหม่');ctx.drawImage(v,0,0,c.width,c.height);capturedImage=c.toDataURL('image/jpeg',0.78);const p=document.getElementById('preview');p.src=capturedImage;p.style.display='block';v.style.display='none';document.getElementById('saveInspection').disabled=false;stopCamera();msg('ถ่ายภาพเรียบร้อย กรุณาตรวจสอบภาพก่อนบันทึก')}
+function stopCamera(){if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null}const v=document.getElementById('video');if(v){v.pause();v.srcObject=null}const takeBtn=document.getElementById('takePhoto');if(takeBtn)takeBtn.disabled=true}
 function toggleSupplierField(){const isSupplier=document.getElementById('inspector').value==='ผู้รับเหมา (Supplier)';document.getElementById('supplierField').style.display=isSupplier?'block':'none';if(!isSupplier)document.getElementById('supplierName').value=''}
-function closeInspect(){stopCamera();closeModal('inspectModal')}
-function closeModal(id){document.getElementById(id).classList.remove('show')}
-async function submitInspection(){if(!selectedEquipment||!capturedImage)return msg('กรุณาถ่ายภาพก่อนบันทึก');const inspectorChoice=document.getElementById('inspector').value;const supplierName=document.getElementById('supplierName').value.trim();const inspector=inspectorChoice==='ผู้รับเหมา (Supplier)'?(supplierName?'ผู้รับเหมา (Supplier): '+supplierName:''):inspectorChoice;const data={equipmentId:selectedEquipment.ID,result:document.getElementById('result').value,inspector,note:document.getElementById('note').value,image:capturedImage};if(!data.result||!inspectorChoice)return msg('กรุณาเลือกชื่อผู้ตรวจสอบและเลือกผลตรวจ');if(inspectorChoice==='ผู้รับเหมา (Supplier)'&&!supplierName)return msg('กรุณาระบุชื่อผู้รับเหมา (Supplier)');const b=document.getElementById('saveInspection');b.disabled=true;b.textContent='กำลังบันทึก...';try{await apiPost('saveInspection',data);appData=await confirmInspection(data.equipmentId);closeInspect();render();msg('ตรวจพบผลตรวจใหม่ใน Google Sheets แล้ว')}catch(e){msg(e.message)}finally{b.disabled=false;b.textContent='บันทึกผลตรวจสอบ'}}
-
-async function getExportRows(){
-  msg('กำลังเตรียมข้อมูลสำหรับ Export...');
-  const d=await apiGet(document.getElementById('areaFilter').value,'getExportData');
-  return d.inspections||[];
+function closeInspect(){stopCamera();closeModal('inspectModal')}function closeModal(id){document.getElementById(id).classList.remove('show')}
+async function submitInspection(){
+ if(!selectedEquipment||!capturedImage)return msg('กรุณาถ่ายภาพก่อนบันทึก');
+ const inspectorChoice=document.getElementById('inspector').value,supplierName=document.getElementById('supplierName').value.trim();
+ const inspector=inspectorChoice==='ผู้รับเหมา (Supplier)'?(supplierName?'ผู้รับเหมา (Supplier): '+supplierName:''):inspectorChoice;
+ const data={equipmentId:selectedEquipment.ID,result:document.getElementById('result').value,inspector,note:document.getElementById('note').value,image:capturedImage};
+ if(!data.result||!inspectorChoice)return msg('กรุณาเลือกชื่อผู้ตรวจสอบและเลือกผลตรวจ');
+ if(inspectorChoice==='ผู้รับเหมา (Supplier)'&&!supplierName)return msg('กรุณาระบุชื่อผู้รับเหมา (Supplier)');
+ const b=document.getElementById('saveInspection');b.disabled=true;b.textContent='กำลังบันทึก...';
+ try{await apiPost('saveInspection',data);appData=await confirmInspection(data.equipmentId);closeInspect();render();msg('ตรวจพบผลตรวจใหม่ใน Google Sheets แล้ว')}
+ catch(e){msg(e.message)}finally{b.disabled=false;b.textContent='บันทึกผลตรวจสอบ'}
 }
-function exportExcel(){
-  getExportRows().then(rows=>{
-    if(!rows.length)return msg('ยังไม่มีประวัติผลตรวจสอบให้ Export');
-    if(typeof XLSX==='undefined')return msg('โหลดเครื่องมือ Excel ไม่สำเร็จ กรุณารีเฟรชหน้าเว็บแล้วลองใหม่');
-    const data=rows.map(r=>({
-      'รหัสอุปกรณ์':r.EquipmentID,'ชื่ออุปกรณ์':r['ชื่ออุปกรณ์'],'พื้นที่':r['พื้นที่'],
-      'ประเภทอุปกรณ์':r['ประเภทอุปกรณ์'],'วันที่ตรวจสอบ':r['วันที่ตรวจสอบ'],
-      'เดือนที่ตรวจสอบ':r['เดือนที่ตรวจสอบ'],'ผลตรวจ':r['ผลตรวจ'],
-      'หมายเหตุ':r['หมายเหตุ'],'ผู้ตรวจสอบ':r['ผู้ตรวจสอบ'],'ลิงก์ภาพถ่าย':r.PhotoURL
-    }));
-    const wb=XLSX.utils.book_new();const ws=XLSX.utils.json_to_sheet(data);
-    ws['!cols']=[{wch:18},{wch:25},{wch:22},{wch:24},{wch:22},{wch:16},{wch:16},{wch:35},{wch:28},{wch:48}];
-    XLSX.utils.book_append_sheet(wb,ws,'Inspection History');
-    XLSX.writeFile(wb,'Emergency_Inspection_Report_'+new Date().toISOString().slice(0,10)+'.xlsx');
-    msg('ดาวน์โหลดไฟล์ Excel แล้ว');
-  }).catch(e=>msg('Export Excel ไม่สำเร็จ: '+e.message));
-}
-function exportPDF(){
-  getExportRows().then(rows=>{
-    if(!rows.length)return msg('ยังไม่มีประวัติผลตรวจสอบให้ Export');
-    const w=window.open('','_blank');if(!w)return msg('เบราว์เซอร์บล็อกหน้าต่างรายงาน กรุณาอนุญาต Pop-up');
-    const area=document.getElementById('areaFilter').value;
-    const escHtml=v=>esc(v);
-    const body=rows.map((r,i)=>`<tr><td>${i+1}</td><td>${escHtml(r.EquipmentID)}</td><td>${escHtml(r['ชื่ออุปกรณ์'])}</td><td>${escHtml(r['พื้นที่'])}</td><td>${escHtml(r['วันที่ตรวจสอบ'])}</td><td>${escHtml(r['ผลตรวจ'])}</td><td>${escHtml(r['ผู้ตรวจสอบ'])}</td><td>${escHtml(r['หมายเหตุ'])}</td><td>${r.PhotoURL?`<a href="${escHtml(r.PhotoURL)}">เปิดภาพ</a>`:'-'}</td></tr>`).join('');
-    w.document.write(`<!doctype html><html lang="th"><head><meta charset="utf-8"><title>รายงานผลตรวจอุปกรณ์ฉุกเฉิน</title><style>body{font-family:Arial,'Noto Sans Thai',sans-serif;color:#333;padding:22px}h1{font-size:20px;color:#8f4c57}p{font-size:12px;color:#555}table{border-collapse:collapse;width:100%;font-size:10px}th,td{border:1px solid #bbb;padding:6px;text-align:left;vertical-align:top}th{background:#fbeaec} @page{size:A4 landscape;margin:12mm}@media print{button{display:none}}</style></head><body><h1>รายงานผลการตรวจสอบอุปกรณ์ป้องกันเหตุฉุกเฉิน</h1><p>พื้นที่: ${escHtml(area)} · วันที่ออกรายงาน: ${new Date().toLocaleString('th-TH')} · จำนวน ${rows.length} รายการ</p><button onclick="window.print()">พิมพ์ / บันทึกเป็น PDF</button><table><thead><tr><th>ลำดับ</th><th>รหัส</th><th>อุปกรณ์</th><th>พื้นที่</th><th>วันที่ตรวจ</th><th>ผลตรวจ</th><th>ผู้ตรวจสอบ</th><th>หมายเหตุ</th><th>ภาพถ่าย</th></tr></thead><tbody>${body}</tbody></table><script>window.onload=()=>setTimeout(()=>window.print(),400)<\/script></body></html>`);
-    w.document.close();
-  }).catch(e=>msg('Export PDF ไม่สำเร็จ: '+e.message));
-}
-
+async function getExportRows(){msg('กำลังเตรียมข้อมูลสำหรับ Export...');const d=await apiGet(document.getElementById('areaFilter').value,'getExportData');return d.inspections||[]}
+function exportExcel(){getExportRows().then(rows=>{if(!rows.length)return msg('ยังไม่มีประวัติผลตรวจสอบให้ Export');if(typeof XLSX==='undefined')return msg('โหลดเครื่องมือ Excel ไม่สำเร็จ กรุณารีเฟรชหน้าเว็บแล้วลองใหม่');const data=rows.map(r=>({'รหัสอุปกรณ์':r.EquipmentID,'ชื่ออุปกรณ์':r['ชื่ออุปกรณ์'],'พื้นที่':r['พื้นที่'],'ประเภทอุปกรณ์':r['ประเภทอุปกรณ์'],'วันที่ตรวจสอบ':r['วันที่ตรวจสอบ'],'เดือนที่ตรวจสอบ':r['เดือนที่ตรวจสอบ'],'ผลตรวจ':r['ผลตรวจ'],'หมายเหตุ':r['หมายเหตุ'],'ผู้ตรวจสอบ':r['ผู้ตรวจสอบ'],'ลิงก์ภาพถ่าย':r.PhotoURL}));const wb=XLSX.utils.book_new(),ws=XLSX.utils.json_to_sheet(data);ws['!cols']=[{wch:18},{wch:25},{wch:22},{wch:24},{wch:22},{wch:16},{wch:16},{wch:35},{wch:28},{wch:48}];XLSX.utils.book_append_sheet(wb,ws,'Inspection History');XLSX.writeFile(wb,'Emergency_Inspection_Report_'+new Date().toISOString().slice(0,10)+'.xlsx');msg('ดาวน์โหลดไฟล์ Excel แล้ว')}).catch(e=>msg('Export Excel ไม่สำเร็จ: '+e.message))}
+function exportPDF(){getExportRows().then(rows=>{if(!rows.length)return msg('ยังไม่มีประวัติผลตรวจสอบให้ Export');const w=window.open('','_blank');if(!w)return msg('เบราว์เซอร์บล็อกหน้าต่างรายงาน กรุณาอนุญาต Pop-up');const area=document.getElementById('areaFilter').value;const body=rows.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.EquipmentID)}</td><td>${esc(r['ชื่ออุปกรณ์'])}</td><td>${esc(r['พื้นที่'])}</td><td>${esc(r['วันที่ตรวจสอบ'])}</td><td>${esc(r['ผลตรวจ'])}</td><td>${esc(r['ผู้ตรวจสอบ'])}</td><td>${esc(r['หมายเหตุ'])}</td><td>${r.PhotoURL?`<a href="${esc(r.PhotoURL)}">เปิดภาพ</a>`:'-'}</td></tr>`).join('');w.document.write(`<!doctype html><html lang="th"><head><meta charset="utf-8"><title>รายงานผลตรวจอุปกรณ์ฉุกเฉิน</title><style>body{font-family:Arial,'Noto Sans Thai',sans-serif;color:#333;padding:22px}h1{font-size:20px;color:#8f4c57}p{font-size:12px;color:#555}table{border-collapse:collapse;width:100%;font-size:10px}th,td{border:1px solid #bbb;padding:6px;text-align:left;vertical-align:top}th{background:#fbeaec}@page{size:A4 landscape;margin:12mm}@media print{button{display:none}}</style></head><body><h1>รายงานผลการตรวจสอบอุปกรณ์ป้องกันเหตุฉุกเฉิน</h1><p>พื้นที่: ${esc(area)} · วันที่ออกรายงาน: ${new Date().toLocaleString('th-TH')} · จำนวน ${rows.length} รายการ</p><button onclick="window.print()">พิมพ์ / บันทึกเป็น PDF</button><table><thead><tr><th>ลำดับ</th><th>รหัส</th><th>อุปกรณ์</th><th>พื้นที่</th><th>วันที่ตรวจ</th><th>ผลตรวจ</th><th>ผู้ตรวจสอบ</th><th>หมายเหตุ</th><th>ภาพถ่าย</th></tr></thead><tbody>${body}</tbody></table><script>window.onload=()=>setTimeout(()=>window.print(),400)<\/script></body></html>`);w.document.close()}).catch(e=>msg('Export PDF ไม่สำเร็จ: '+e.message))}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 loadData();
-</script><script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script></body></html>
+</script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</body></html>
