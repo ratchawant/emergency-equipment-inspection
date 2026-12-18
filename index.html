@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-<link rel="icon" href="favicon.ico" type="image/x-icon">
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ระบบตรวจสอบอุปกรณ์ป้องกันเหตุฉุกเฉิน</title>
 <style>
@@ -99,8 +98,23 @@ function render(){
  const c=appData.counts||{};
  ['total','checked','pending','fail'].forEach(k=>document.getElementById(k).textContent=c[k]||0);
  document.getElementById('monthLabel').textContent='เดือนที่ตรวจสอบ: '+appData.month;
- const icons=['🧯','🚒','💧','🚿','🚨','🔦','🟩','☣️','👁️','🚿','😷','🛏️'];
- document.getElementById('typeGrid').innerHTML=(appData.types||[]).map((t,i)=>`<div class="type-item"><span>${icons[i]||'📦'} ${esc(t)}</span><b>${(appData.typeCounts||{})[t]||0}</b></div>`).join('');
+ const typeEmoji={
+  'รถวีลแชร์':'♿',
+  'เครื่อง AED':'⚡',
+  'สายฉีดน้ำดับเพลิง':'🚒',
+  'ระบบล็อกน้ำ':'💧',
+  'ระบบล็อกอากาศ':'🌬️',
+  'หัวรับน้ำดับเพลิง':'🚰'
+ };
+ // แสดง 6 ประเภทใหม่ในสรุป แม้ยังไม่มีข้อมูลในชีต (จำนวนเริ่มต้นเป็น 0)
+ const addedTypes=Object.keys(typeEmoji);
+ const allTypes=[...new Set([...(appData.types||[]),...addedTypes])];
+ const fallbackIcons=['🧯','🚒','💧','🚿','🚨','🔦','🟩','☣️','👁️','🚿','😷','🛏️'];
+ document.getElementById('typeGrid').innerHTML=allTypes.map((t,i)=>{
+  const icon=typeEmoji[t]||fallbackIcons[i]||'📦';
+  const count=(appData.typeCounts||{})[t]||0;
+  return `<div class="type-item"><span>${icon} ${esc(t)}</span><b>${count}</b></div>`;
+ }).join('');
  const q=document.getElementById('search').value.trim().toLowerCase();
  const sf=document.getElementById('statusFilter')?.value||'all';
  let list=(appData.equipment||[]).filter(e=>{
@@ -226,7 +240,7 @@ function exportPDF(){
     const area=document.getElementById('areaFilter').value;
     const escHtml=v=>esc(v);
     const body=rows.map((r,i)=>`<tr><td>${i+1}</td><td>${escHtml(r.EquipmentID)}</td><td>${escHtml(r['ชื่ออุปกรณ์'])}</td><td>${escHtml(r['พื้นที่'])}</td><td>${escHtml(r['วันที่ตรวจสอบ'])}</td><td>${escHtml(r['ผลตรวจ'])}</td><td>${escHtml(r['ผู้ตรวจสอบ'])}</td><td>${escHtml(r['หมายเหตุ'])}</td><td>${r.PhotoURL?`<a href="${escHtml(r.PhotoURL)}">เปิดภาพ</a>`:'-'}</td></tr>`).join('');
-    w.document.write(`<!doctype html><html lang="th"><meta charset="utf-8"><title>รายงานผลตรวจอุปกรณ์ฉุกเฉิน</title><style>body{font-family:Arial,'Noto Sans Thai',sans-serif;color:#333;padding:22px}h1{font-size:20px;color:#8f4c57}p{font-size:12px;color:#555}table{border-collapse:collapse;width:100%;font-size:10px}th,td{border:1px solid #bbb;padding:6px;text-align:left;vertical-align:top}th{background:#fbeaec} @page{size:A4 landscape;margin:12mm}@media print{button{display:none}}</style></head><body><h1>รายงานผลการตรวจสอบอุปกรณ์ป้องกันเหตุฉุกเฉิน</h1><p>พื้นที่: ${escHtml(area)} · วันที่ออกรายงาน: ${new Date().toLocaleString('th-TH')} · จำนวน ${rows.length} รายการ</p><button onclick="window.print()">พิมพ์ / บันทึกเป็น PDF</button><table><thead><tr><th>ลำดับ</th><th>รหัส</th><th>อุปกรณ์</th><th>พื้นที่</th><th>วันที่ตรวจ</th><th>ผลตรวจ</th><th>ผู้ตรวจสอบ</th><th>หมายเหตุ</th><th>ภาพถ่าย</th></tr></thead><tbody>${body}</tbody></table><script>window.onload=()=>setTimeout(()=>window.print(),400)<\/script></body></html>`);
+    w.document.write(`<!doctype html><html lang="th"><head><meta charset="utf-8"><title>รายงานผลตรวจอุปกรณ์ฉุกเฉิน</title><style>body{font-family:Arial,'Noto Sans Thai',sans-serif;color:#333;padding:22px}h1{font-size:20px;color:#8f4c57}p{font-size:12px;color:#555}table{border-collapse:collapse;width:100%;font-size:10px}th,td{border:1px solid #bbb;padding:6px;text-align:left;vertical-align:top}th{background:#fbeaec} @page{size:A4 landscape;margin:12mm}@media print{button{display:none}}</style></head><body><h1>รายงานผลการตรวจสอบอุปกรณ์ป้องกันเหตุฉุกเฉิน</h1><p>พื้นที่: ${escHtml(area)} · วันที่ออกรายงาน: ${new Date().toLocaleString('th-TH')} · จำนวน ${rows.length} รายการ</p><button onclick="window.print()">พิมพ์ / บันทึกเป็น PDF</button><table><thead><tr><th>ลำดับ</th><th>รหัส</th><th>อุปกรณ์</th><th>พื้นที่</th><th>วันที่ตรวจ</th><th>ผลตรวจ</th><th>ผู้ตรวจสอบ</th><th>หมายเหตุ</th><th>ภาพถ่าย</th></tr></thead><tbody>${body}</tbody></table><script>window.onload=()=>setTimeout(()=>window.print(),400)<\/script></body></html>`);
     w.document.close();
   }).catch(e=>msg('Export PDF ไม่สำเร็จ: '+e.message));
 }
