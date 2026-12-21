@@ -68,7 +68,7 @@ button.secondary{background:#fff0f1;color:#a6505d;border:1px solid #f3dadd}butto
 <div class="dialog-actions"><button class="secondary" onclick="closeInspect()">ยกเลิก</button><button id="saveInspection" onclick="submitInspection()" disabled>บันทึกผลตรวจสอบ</button></div>
 </div></div><div id="message"></div>
 <script>
-const API_URL = 'https://script.google.com/a/macros/kpthai.com/s/AKfycbzF9Zyv6-PUVUKntDxtfIaWefgL9dMN4vnJP9xUH4C4xZmmvKRlUoifyk81RYhy2Q/exec';
+const API_URL=''https://script.google.com/a/macros/kpthai.com/s/AKfycbzF9Zyv6-PUVUKntDxtfIaWefgL9dMN4vnJP9xUH4C4xZmmvKRlUoifyk81RYhy2Q/exec';
 let appData=null,selectedEquipment=null,cameraStream=null,capturedImage=null,currentPage=1,selectedTypeFilter='';const PAGE_SIZE=20;
 function msg(t){const el=document.getElementById('message');el.textContent=t;el.style.display='block';clearTimeout(window.msgTimer);window.msgTimer=setTimeout(()=>el.style.display='none',5000)}
 function apiGet(area,action='getInitialData'){return new Promise((resolve,reject)=>{const cb='apiCallback_'+Date.now()+'_'+Math.floor(Math.random()*10000);const s=document.createElement('script');const timer=setTimeout(()=>{cleanup();reject(new Error('หมดเวลาการเชื่อมต่อ Apps Script'))},20000);function cleanup(){clearTimeout(timer);delete window[cb];s.remove()}window[cb]=d=>{cleanup();if(d&&d.ok===false)reject(new Error(d.error));else resolve(d)};s.onerror=()=>{cleanup();reject(new Error('เชื่อมต่อ Apps Script ไม่สำเร็จ กรุณาตรวจสอบสิทธิ์ Web App'))};s.src=API_URL+'?api=1&action='+encodeURIComponent(action)+'&callback='+cb+'&area='+encodeURIComponent(area||'ทุกพื้นที่')+'&_='+Date.now();document.body.appendChild(s)})}
