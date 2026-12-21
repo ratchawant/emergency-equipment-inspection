@@ -72,9 +72,64 @@ const API_URL='https://script.google.com/a/macros/kpthai.com/s/AKfycbxzUVRInJQUR
 let appData=null,selectedEquipment=null,cameraStream=null,capturedImage=null,currentPage=1,selectedTypeFilter='';const PAGE_SIZE=20;
 function msg(t){const el=document.getElementById('message');el.textContent=t;el.style.display='block';clearTimeout(window.msgTimer);window.msgTimer=setTimeout(()=>el.style.display='none',5000)}
 function apiGet(area,action='getInitialData'){return new Promise((resolve,reject)=>{const cb='apiCallback_'+Date.now()+'_'+Math.floor(Math.random()*10000);const s=document.createElement('script');const timer=setTimeout(()=>{cleanup();reject(new Error('หมดเวลาการเชื่อมต่อ Apps Script'))},20000);function cleanup(){clearTimeout(timer);delete window[cb];s.remove()}window[cb]=d=>{cleanup();if(d&&d.ok===false)reject(new Error(d.error));else resolve(d)};s.onerror=()=>{cleanup();reject(new Error('เชื่อมต่อ Apps Script ไม่สำเร็จ กรุณาตรวจสอบสิทธิ์ Web App'))};s.src=API_URL+'?api=1&action='+encodeURIComponent(action)+'&callback='+cb+'&area='+encodeURIComponent(area||'ทุกพื้นที่')+'&_='+Date.now();document.body.appendChild(s)})}
-async function apiPost(action,data){try{await fetch(API_URL,{method:'POST',mode:'no-cors',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,data})});return true}catch(e){throw new Error('ส่งข้อมูลไป Apps Script ไม่สำเร็จ: '+e.message)}}
+// ส่งข้อมูลผ่าน HTML form ไปยัง Apps Script โดยตรง
+// วิธีนี้หลีกเลี่ยงปัญหา CORS/opaque response ของ fetch(mode:no-cors)
+// และส่งเป็นพารามิเตอร์ payload ซึ่ง doPost(e) รองรับอยู่แล้ว
+async function apiPost(action,data){
+  return new Promise((resolve,reject)=>{
+    try{
+      const frameName='gas_post_'+Date.now();
+      const frame=document.createElement('iframe');
+      frame.name=frameName;
+      frame.style.display='none';
+      frame.setAttribute('aria-hidden','true');
+
+      const form=document.createElement('form');
+      form.method='POST';
+      form.action=API_URL;
+      form.target=frameName;
+      form.enctype='application/x-www-form-urlencoded';
+      form.style.display='none';
+
+      const field=document.createElement('input');
+      field.type='hidden';
+      field.name='payload';
+      field.value=JSON.stringify({action,data});
+      form.appendChild(field);
+
+      document.body.appendChild(frame);
+      document.body.appendChild(form);
+      form.submit();
+
+      // ไม่อ่าน response ข้ามโดเมน; ยืนยันการบันทึกด้วยการอ่านข้อมูลกลับผ่าน apiGet
+      setTimeout(()=>{
+        form.remove();
+        frame.remove();
+      },60000);
+      setTimeout(()=>resolve(true),800);
+    }catch(e){
+      reject(new Error('ส่งข้อมูลไป Apps Script ไม่สำเร็จ: '+(e.message||e)));
+    }
+  });
+}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-async function confirmInspection(id){for(let i=0;i<10;i++){await sleep(1500);const d=await apiGet(document.getElementById('areaFilter').value);const e=(d.equipment||[]).find(x=>String(x.ID)===String(id));if(e&&e.inspectedThisMonth)return d}throw new Error('ยังไม่พบผลตรวจในชีตหลังส่งข้อมูล กรุณาตรวจสอบ Apps Script')}
+async function confirmInspection(id){
+  let lastError=null;
+  for(let i=0;i<20;i++){
+    await sleep(1500);
+    try{
+      const d=await apiGet(document.getElementById('areaFilter').value);
+      const e=(d.equipment||[]).find(x=>String(x.ID)===String(id));
+      if(e&&e.inspectedThisMonth)return d;
+    }catch(err){
+      lastError=err;
+    }
+  }
+  throw new Error(
+    'ส่งคำขอบันทึกแล้ว แต่ยังอ่านผลตรวจกลับจาก Google Sheets ไม่พบ '+
+    '(ตรวจซ้ำ 30 วินาที)'+(lastError?' · '+lastError.message:'')
+  );
+}
 async function loadData(){document.getElementById('equipmentList').innerHTML='<div class="empty">กำลังโหลดข้อมูล...</div>';try{appData=await apiGet(document.getElementById('areaFilter').value);currentPage=1;render()}catch(e){document.getElementById('equipmentList').innerHTML='<div class="empty">'+esc(e.message)+'</div>';msg(e.message)}}
 function render(){
  if(!appData)return;
